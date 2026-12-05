@@ -2,7 +2,7 @@
 
 | Folder | What | Status |
 |---|---|---|
-| `yunshan-relay/` | ESP8266 firmware (Arduino core) for a Yunshan 7-30 V Wi-Fi relay board that pulses a LiftMaster LA500UL gate operator's OPEN input. Web page, `GET /api/status` (read-only: `gate_state`, `rssi`), `POST /api/trigger`, ArduinoOTA. Safety logic lives in `gate_logic.h` / `opto_logic.h` with host tests in `tests/`: LAN subnet allow-list, pulse length cap, cooldown, boot hold-off, optocoupler debounce ("confirmed closed" input). | Controller built (see its README for pinout, wiring and flashing notes) |
+| `yunshan-relay/` | ESP8266 firmware (Arduino core) for a Yunshan 7-30 V Wi-Fi relay board that pulses a LiftMaster LA500UL gate operator's OPEN input. Web page, `GET /api/status` (read-only: `gate_state`, `rssi`), `POST /api/trigger`, ArduinoOTA. Safety logic lives in `gate_logic.h` / `opto_logic.h` with host tests in `tests/`: LAN subnet allow-list, pulse length cap, cooldown, boot hold-off, optocoupler debounce ("confirmed closed" input). | Running (see its README for pinout, wiring and flashing notes) |
 | `wifi-survey/` | Read-only ESP8266 Wi-Fi signal logger for the gate location (RSSI, channel, disconnect time) plus a PC poller that appends to CSV. No GPIO outputs. | Built |
 | `arrival-open-draft/` | **Draft, not installed.** IFTTT phone-location geofence -> Adafruit IO feed -> a Pi MQTT subscriber that calls the gate's `POST /api/open` only if the gate is currently closed, with shared-secret, freshness (60 s) and cooldown checks, and logic tests. | Draft |
 

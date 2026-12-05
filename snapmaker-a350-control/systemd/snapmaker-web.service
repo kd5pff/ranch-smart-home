@@ -1,0 +1,19 @@
+[Unit]
+Description=Snapmaker A350 control page (:8740)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/opt/ranch-smart-home/snapmaker-a350-control
+Environment=PYTHONUNBUFFERED=1
+Environment=PORT=8740
+EnvironmentFile=-/opt/ranch-smart-home/snapmaker-a350-control/config.env
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/snapmaker-a350-control/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+token.json
+paused.json
+__pycache__/
+*.pyc
+.backups/
+uploads/
+config.env

@@ -1,0 +1,10 @@
+const a = require('assert'), L = require('../static/lights.js');
+a.strictEqual(L.pctToPwm(0), 0); a.strictEqual(L.pctToPwm(100), 255); a.strictEqual(L.pctToPwm(50), 128);
+a.strictEqual(L.pctToPwm(150), 255); a.strictEqual(L.pctToPwm(-5), 0); a.strictEqual(L.pctToPwm('abc'), 0);
+a.strictEqual(L.pwmToPct(255), 100); a.strictEqual(L.pwmToPct(128), 50); a.strictEqual(L.pwmToPct(999), 100);
+for (let p = 0; p <= 100; p++) a.strictEqual(L.pwmToPct(L.pctToPwm(p)), p);
+a.strictEqual(L.fanGcode(0, 100), 'M106 P0 S255'); a.strictEqual(L.fanGcode(1, 40), 'M106 P1 S102');
+a.strictEqual(L.fanGcode(1, 0), 'M107 P1'); a.strictEqual(L.fanGcode(5, 10), 'M106 P1 S26');
+a.strictEqual(L.enclosureLightGcode(101), 'M1010 S3 P100'); a.strictEqual(L.enclosureFanGcode(33.4), 'M1010 S4 P33');
+a.strictEqual(L.fanCount(5), 2); a.strictEqual(L.fanCount(1), 1); a.strictEqual(L.fanCount(3), 0);
+console.log('lights ok');

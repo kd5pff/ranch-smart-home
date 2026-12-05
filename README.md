@@ -2,7 +2,7 @@
 
 A home-built smart-ranch system: a DIY weather station and temperature nodes, an always-on Raspberry Pi 5 "bridge"
 that collects everything and serves a dashboard, a gate controller, a Garmin watch face, a kitchen-tablet launcher,
-and the plans and firmware for a small tracked patrol robot. It is written and maintained by one person, with
+a Snapmaker A350 control page, and the plans and firmware for a small tracked patrol robot. It is written and maintained by one person, with
 [Grok Bot](#built-with-grok-bot) agents helping to write, review, test and (with approval) deploy it.
 
 Everything here has been **sanitized for publication**: no tokens, keys, Wi-Fi names or passwords, private IP
@@ -26,6 +26,7 @@ flowchart LR
     GATE["Yunshan ESP-12F relay<br>gate controller"]
     SMK["Pit Boss smoker<br>(read-only)"]
     MESH["Meshtastic radio (USB)"]
+    PRN["Snapmaker A350<br>dual-head printer"]
   end
 
   subgraph Pi["ranch-bridge: Raspberry Pi 5"]
@@ -37,6 +38,7 @@ flowchart LR
     AIO["aio_weather.py / aio_status.py"]
     ALERT["IFTTT alerts<br>wind gust, mesh recap, smoker"]
     MP["mesh popup + 'grok wx' responder"]
+    SNAP["A350 control page<br>:8740"]
   end
 
   WS --> XB --> SH --> RX --> ING
@@ -47,6 +49,7 @@ flowchart LR
   MQ --> WEB
   SMK --> MQ
   MESH <--> MQ
+  PRN <-->|"Luban HTTP, LAN"| SNAP
   MQ --> MP
   MQ --> HMI
   WEB --> HMI
@@ -73,9 +76,10 @@ flowchart LR
 |---|---|---|
 | [`weather-station/`](weather-station/) | SparkFun weather shield + XBee link firmware, BeagleBone station, ESP8266 temperature nodes (BME280 / DS18B20 / OLED), camp weather | Running |
 | [`ranch-bridge/`](ranch-bridge/) | Raspberry Pi 5 services: ingest, MQTT, web dashboard, touchscreen HMI, Adafruit IO publishers, IFTTT alerts, Meshtastic bridge/popup, read-only smoker bridge, systemd units | Running |
-| [`gate-controller/`](gate-controller/) | Yunshan relay firmware that pulses the gate operator's OPEN input, plus a Wi-Fi signal survey tool and a draft arrival-open flow | Controller built; arrival flow **Draft** |
-| [`garmin-ranch-face/`](garmin-ranch-face/) | Connect IQ watch face for the Garmin fenix 5 / 5 Plus showing ranch weather, mesh and gate state | Built |
+| [`gate-controller/`](gate-controller/) | Yunshan relay firmware that pulses the gate operator's OPEN input, plus a Wi-Fi signal survey tool and a draft arrival-open flow | Running; arrival flow **Draft** |
+| [`garmin-ranch-face/`](garmin-ranch-face/) | Connect IQ watch face for the Garmin fenix 5 / 5 Plus showing ranch weather, mesh and gate state | Running |
 | [`kitchen-tablet/`](kitchen-tablet/) | Android home-screen launcher with live weather / gate / RV tiles, and a kid-friendly shared shopping-list web app | Running |
+| [`snapmaker-a350-control/`](snapmaker-a350-control/) | Standalone web dashboard for a Snapmaker 2.0 A350 dual-extruder head: Luban API proxy, calibration tools, local STL staging | Running |
 | [`tracked-robot/`](tracked-robot/) | FireBeetle ESP32-S3 firmware and servo tuner, an ESP32-S3 camera firmware draft, and the [roadmap](tracked-robot/ROADMAP.md) for a semi-autonomous patrol robot | Partly built; patrol is **Planned** |
 
 ### weather-station
@@ -100,7 +104,11 @@ port 8080, `/api/current`, `/api/history`, `/api/forecast`, `/api/sensors`, NWS 
 a PIR/touch **screen controller**, **Adafruit IO** publishers (`aio_weather.py` for weather feeds,
 `aio_status.py` for mesh node count / last mesh text / gate open-closed), **IFTTT** alerts (wind gust, mesh recap,
 smoker), a **Meshtastic** USB-serial to MQTT bridge, an on-screen mesh popup and a `grok wx` mesh responder, and a
-strictly **read-only Pit Boss smoker bridge**. Mosquitto runs from `docker/docker-compose.yml`
+strictly **read-only Pit Boss smoker bridge**. The Ranch Smoker page
+([`ranch-bridge/smoker/smoker_web.py`](ranch-bridge/smoker/smoker_web.py), served at `/smoker` on the dashboard)
+shows grill temperature and set point, probes 1–4, fan, igniter, and auger status, a history chart, and alerts.
+It never sends a command to the grill. Alex uses this page in preference to the Pit Boss app.
+Mosquitto runs from `docker/docker-compose.yml`
 (broker config is intentionally not published; supply your own).
 
 ### gate-controller
@@ -109,6 +117,7 @@ Design goals visible in the code: a LAN-only allow-list, pulse-length and cooldo
 unit tests for the decision logic. `GET /api/status` is the read-only endpoint other tools use; monitors and
 dashboards never call the trigger endpoint. `arrival-open-draft/` is a drafted, **not installed** flow that would open
 the gate on phone-geofence arrival through IFTTT and Adafruit IO, with secret + freshness + cooldown checks.
+From the truck, Alex can ask Grok by voice to open the gate. The request is relayed to his Grok Bot agents, which pulse the gate controller's LAN-only, rate-limited trigger. The gate firmware has no in-vehicle client of its own.
 
 ### garmin-ranch-face
 A Monkey C watch face (240x240 round MIP) with time, date, moon phase, battery, heart rate, elevation, watch
@@ -121,6 +130,14 @@ never compiled into the source.
 RV-temp tiles (GET-only: it can never open the gate), a favorites dock and a searchable app drawer; the Adafruit IO key is stored in
 EncryptedSharedPreferences. `family-list/` is a stdlib-only Python web app (PWA) for a shared shopping list: big
 favorite-item buttons, quantities, who-added, LAN-only access control, and a unit-test suite.
+
+### snapmaker-a350-control
+[`snapmaker-a350-control/`](snapmaker-a350-control/) is a standalone control page for a Snapmaker 2.0 A350 with the dual-extruder head.
+It is the tool Alex uses to run that printer, and it is written so other A350 owners can run the same folder on their own machine:
+copy `config.env.example`, set `SNAP_HOST` to the printer's Luban HTTP address, and start `app.py`. The page proxies the printer API
+(the browser never sees the session token), adds connection reuse, jog, temperatures, per-nozzle extrude, e-steps, Z and XY nozzle offset,
+bed-mesh display, and local STL staging that is never sent to the printer. It runs on the Pi and talks to the printer on the LAN (port 8740).
+Tests, from that directory: `python3 -m unittest discover -s tests -p 'test_*.py' -v` (9 tests) and `for test in tests/test_*.js; do node "$test"; done` (6 files).
 
 ### tracked-robot
 A tracked robot built around a DFRobot FireBeetle 2 ESP32-S3 and a PCA9685 servo driver. Today: safety-first
@@ -139,6 +156,7 @@ for what is built versus planned.
 | Gate | Yunshan "WIFI-RELAY" 7-30 V ESP-12F board (HW-622), LiftMaster LA500UL gate operator, PC817 optocoupler input |
 | Radio | Meshtastic-compatible LoRa radio on USB serial |
 | Cooking | Pit Boss Wi-Fi pellet grill (read-only monitoring) |
+| Printer | Snapmaker A350 dual-head 3D printer |
 | Wearable | Garmin fenix 5 / fenix 5 Plus (Connect IQ 3.x) |
 | Tablet | Android tablet (API 26+) |
 | Robot | DFRobot FireBeetle 2 ESP32-S3 (N4), PCA9685 16-channel servo driver, analog 3-axis accelerometer, XIAO ESP32-S3 Sense (OV2640 camera), tracked chassis with servo-style PWM drive |
@@ -168,6 +186,10 @@ This system is built and operated together with **Grok Bot**, an AI assistant th
 box and works through the same interfaces a person would: SSH to the Pi, HTTP and MQTT on the LAN, the Arduino /
 Gradle / Connect IQ toolchains on the build PC, and the Adafruit IO and IFTTT APIs.
 
+### How we build
+Grok Bot writes, tests, and debugs the code, and diagnoses wiring problems from photos Alex takes with his phone camera.
+Alex does the physical side: assembling, wiring, and soldering the hardware, and installing it around the ranch.
+
 What the agents do here:
 * **Write and review code**, including the tested decision logic (gate allow-list and cooldown, arrival guards,
   servo-tuner safety policy, stale-data handling) and the hardware notes that sit beside each firmware sketch.
@@ -179,6 +201,7 @@ What the agents do here:
 * **Stay read-only where it matters**: the gate status poller, the smoker bridge and the tablet launcher
   never issue commands; the only thing that can open the gate is the relay's own trigger endpoint, which is LAN-only
   and rate-limited in firmware.
+* **Open the gate by voice.** From the truck, Alex can ask Grok by voice to open the gate. The request is relayed to his Grok Bot agents, which pulse the gate controller's LAN-only, rate-limited trigger.
 * **Plan next steps** such as the patrol robot in [`tracked-robot/ROADMAP.md`](tracked-robot/ROADMAP.md). A patrol
   agent would be dispatched on missions and would report findings back the same way these agents report today.
 

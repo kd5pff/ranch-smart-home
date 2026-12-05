@@ -1,7 +1,7 @@
 """Smoker page + API for ranch-weather-web (read-only; data from pitboss-bridge)."""
 import json, sqlite3, time
 from pathlib import Path
-BASE = Path.home() / "ranch-bridge" / "smoker"
+BASE = Path(__file__).resolve().parent
 
 def _hist(hours):
     try:

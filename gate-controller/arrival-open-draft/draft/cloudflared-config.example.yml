@@ -3,7 +3,7 @@
 # Replace TUNNEL_ID and the hostname after a Cloudflare account and zone are chosen.
 
 tunnel: TUNNEL_ID
-credentials-file: /home/ranch/.cloudflared/TUNNEL_ID.json
+credentials-file: /opt/ranch-smart-home/var/cloudflared/TUNNEL_ID.json
 
 ingress:
   - hostname: arrival.example.com

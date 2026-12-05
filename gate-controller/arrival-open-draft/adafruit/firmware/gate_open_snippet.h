@@ -1,11 +1,11 @@
-// Integration notes for gate.h in firmware gate-1.0.1. Draft only — not compiled here.
-// Live tree: yunshan-relay (still gate-1.0.0).
+// Integration notes for adding POST /api/open to gate.h. Draft only — not compiled here.
+// Published tree: yunshan-relay, firmware gate-1.0.2, which already emits gate_state.
+// Relay wiring there is COM and NO across OPN and COM, not SBC.
 //
 // 1. #include "gate_open_logic.h"
 // 2. Add a second Cooldown arrivalCd(ARRIVAL_COOLDOWN_MS); keep existing cooldown for /api/trigger.
-// 3. gate_state in statusJson():
-//      const char* gs = gateopen::stateName(OPTO_MEANS_CLOSED, optoIn.stableActive());
-//    Append "gate_state":"<gs>" to the JSON (and keep the existing opto object).
+// 3. gate-1.0.2 statusJson() already appends gate_state (closed / not_closed).
+//    Keep that field; /api/open reads it and does not invent a second one.
 // 4. New handler handleOpen(), wired as server.on("/api/open", HTTP_POST, handleOpen);
 //    Non-POST on /api/open returns 405.
 //
@@ -28,5 +28,5 @@
 //                         200 {"ok":true,"opened":true,"pulse_ms":500,"gate_state":"closed",...}
 //   }
 //
-// /api/trigger is unchanged (10 s cooldown, no gate_state check) so the hold-to-open/close
-// page still toggles SBC when the gate is already open.
+// /api/trigger is unchanged (10 s cooldown, no gate_state check). It pulses the OPEN
+// contact (COM–NO across OPN). It is not an SBC toggle.

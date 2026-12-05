@@ -1,3 +1,5 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
 [Unit]
 Description=Pit Boss smoker -> MQTT bridge (read-only)
 After=network-online.target docker.service
@@ -5,8 +7,8 @@ Wants=network-online.target
 
 [Service]
 User=ranch
-WorkingDirectory=/home/ranch/ranch-bridge/smoker
-ExecStart=/home/ranch/pitboss-venv/bin/python /home/ranch/ranch-bridge/smoker/pitboss_bridge.py
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/smoker
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/smoker/pitboss_bridge.py
 Restart=always
 RestartSec=15
 

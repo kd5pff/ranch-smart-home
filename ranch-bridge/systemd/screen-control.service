@@ -1,3 +1,5 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
 [Unit]
 Description=Ranch touchscreen power control (PIR GPIO24 + touch wake, idle off)
 After=multi-user.target systemd-user-sessions.service
@@ -8,11 +10,11 @@ Type=simple
 User=ranch
 Group=ranch
 SupplementaryGroups=gpio input video
-WorkingDirectory=/home/ranch/screen-control
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/screen
 Environment=PYTHONUNBUFFERED=1
 Environment=XDG_RUNTIME_DIR=/run/user/1000
-EnvironmentFile=-/home/ranch/screen-control/screen-control.env
-ExecStart=/usr/bin/python3 /home/ranch/screen-control/screen_control.py
+EnvironmentFile=-/opt/ranch-smart-home/ranch-bridge/screen/screen-control.env
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/screen/screen_control.py
 Restart=on-failure
 RestartSec=5
 Nice=5

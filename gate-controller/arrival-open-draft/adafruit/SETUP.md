@@ -55,9 +55,9 @@ The Pi sends `value1=Gate arrival`, `value2=Opened (…) / Already open or movin
 ## 5. What still needs a later, approved implementation (not done now)
 
 1. Improve gate Wi-Fi (RSSI was about −91 dBm). Hold go-live until then.
-2. Wire AUX1 Close Limit (OFF-ON-OFF) to the Yunshan opto with the **N.C.** contact; meter-prove `gate_state` after firmware 1.0.1.
-3. Review and flash **gate-1.0.1** (`firmware/` in this folder). Live board stays 1.0.0 until you say so.
-4. Copy `aio_arrival.py`, `arrival_logic.py`, and a real `secrets.env` (mode 0600) to `/home/ranch/gate-arrival/` on ranch-bridge; `pip install paho-mqtt` if needed; install the systemd unit. Do not enable `ALLOW_TRIGGER_FALLBACK`. Do not publish to the Adafruit `/get` topic.
+2. Wire AUX1 Close Limit (OFF-ON-OFF) to the Yunshan opto with the **N.C.** contact. gate-1.0.2 already reports `gate_state`; meter-prove it. The relay stays **COM and NO** across **OPN** and **COM**, not SBC.
+3. `firmware/` is a draft `POST /api/open` that is **not** in gate-1.0.2. Do not flash it unless the owner reviews that addition. The published firmware to build is `yunshan-relay` (gate-1.0.2).
+4. Copy `aio_arrival.py`, `arrival_logic.py`, and a real `secrets.env` (mode 0600) to `/opt/ranch-smart-home/var/gate-arrival/` on the bridge; `pip install paho-mqtt` if needed; install the systemd unit. Do not enable `ALLOW_TRIGGER_FALLBACK`. Do not publish to the Adafruit `/get` topic.
 5. Document a UniFi allow for the Pi (and phones) to `GATE_CONTROLLER_IP:80` only. Do not publish OTA :8266.
 6. Walk-up test with a meter on the relay, then one road arrival. Watch `aio-arrival.log`, the `gate-status` feed, and the confirmation notification.
 

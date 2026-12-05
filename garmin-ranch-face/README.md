@@ -10,14 +10,15 @@ never baked into the app.
 
 ## Mockup
 
-All values on the mockup are **sample data**, not a live reading:
+All values on the mockup are **demo data**, not a reading from a watch:
 
-| Field | Sample | Source |
+| Field | Demo | Source |
 | --- | --- | --- |
-| Time, date, battery, HR, steps | 20:29, Wed 25 Nov, 81%, 94, 3,693 | Sample figures |
+| Time, battery, HR, steps | 12:00, 50%, 60, 5,000 | Round demo figures |
+| Date | Wed 25 Nov | Demo date used for the moon icon |
 | Sunrise, sunset | 7:12 / 17:18 | Computed for the example coordinates 35.0000, -97.0000 (America/Chicago) on 25 Nov 2026 |
-| Elevation | 787 ft | Sample figure, not a live reading |
-| Watch barometer | BARO 29.14 | Placeholder for the watch's own ambient pressure in inHg. It is not the ranch pressure feed and is labeled BARO so the two cannot be confused. The ranch block still omits pressure. |
+| Elevation | 1000 ft | Round demo figure |
+| Watch barometer | BARO 29.92 | Round demo figure for the watch's own ambient pressure in inHg. It is not a ranch pressure feed and is labeled BARO so the two cannot be confused. The ranch block still omits pressure. |
 | Moon phase | Full moon icon next to the date | Computed for 25 Nov 2026 (about 99–100% illuminated). |
 | Temperature, gust, rain | 39°F, G19, 0.01" | Sample figures |
 | Wind | 8 mph | Sample figure |
@@ -159,7 +160,7 @@ The gate already uses 2, leaving **2**.
   a minute, still well under the 30 points/minute cap):
 
 ```json
-{"t":39,"w":8.0,"g":19,"r":0.01,"m":"RANCH: afternoon check","n":7,"gt":"closed","ts":"2026-11-25T20:29:00-06:00"}
+{"t":39,"w":8.0,"g":19,"r":0.01,"m":"RANCH: afternoon check","n":7,"gt":"closed","ts":"2026-11-25T12:00:00-06:00"}
 ```
 
 `gt` should be `closed` or `not closed`. `m` is `CALLSIGN: text`, already

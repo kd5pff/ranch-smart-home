@@ -1092,7 +1092,7 @@ class Handler(BaseHTTPRequestHandler):
                     obj["humidity"] = max(0.0, min(100.0, float(h)))
                     text = json.dumps(obj, separators=(",", ":"))
                 try:  # Pi-side persisted rain (xbee receiver) is the source of truth for the D1 path only
-                    rs = json.loads((Path.home() / "ranch-bridge/xbee-weather/data/rain_state.json").read_text())
+                    rs = json.loads(Path("/opt/ranch-smart-home/var/xbee/data/rain_state.json").read_text())
                     if isinstance(obj, dict) and obj.get("source") in (None, "d1") and rs.get("date") == time.strftime("%Y-%m-%d"):
                         obj["dailyrainin_station"] = obj.get("dailyrainin")
                         obj["dailyrainin"] = rs["daily_in"]

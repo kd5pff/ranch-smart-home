@@ -8,9 +8,9 @@ Wants=network-online.target
 
 [Service]
 User=ranch
-WorkingDirectory=/home/ranch/gate-arrival
-EnvironmentFile=/home/ranch/gate-arrival/secrets.env
-ExecStart=/usr/bin/python3 -u /home/ranch/gate-arrival/arrival_webhook.py
+WorkingDirectory=/opt/ranch-smart-home/var/gate-arrival
+EnvironmentFile=/opt/ranch-smart-home/var/gate-arrival/secrets.env
+ExecStart=/usr/bin/python3 -u /opt/ranch-smart-home/var/gate-arrival/arrival_webhook.py
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

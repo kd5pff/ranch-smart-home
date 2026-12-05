@@ -1,3 +1,6 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+# Drop-ins in ranch-weather-bridge.service.d/ replace the serial port and set TEMP_OFFSET_F.
+
 [Unit]
 Description=Ranch weather serial → MQTT/file bridge
 After=network-online.target
@@ -7,16 +10,15 @@ Wants=network-online.target
 Type=simple
 User=ranch
 Group=ranch
-WorkingDirectory=/home/ranch
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/weather
 Environment=PYTHONUNBUFFERED=1
-# PORT is substituted by install script into a drop-in or override; default ttyUSB1 often Arduino when Heltec is ttyUSB0
-ExecStart=/home/ranch/.venvs/weather/bin/python /home/ranch/ranch-bridge/scripts/weather_ingest.py \
-  --port /dev/ttyUSB1 \
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/weather/weather_ingest.py \
+  --port /dev/ttyUSB0 \
   --baud 9600 \
   --mqtt-host 127.0.0.1 \
   --mqtt-topic ranch/weather/current \
   --every 5 \
-  --out /home/ranch/weather/latest.json
+  --out /opt/ranch-smart-home/var/weather/latest.json
 Restart=always
 RestartSec=3
 

@@ -7,7 +7,7 @@ then fires ONE IFTTT webhook with a recap of everything in that window.
   value2 = recap   ("SmokingGouda-Base: hi | eRg: hello")
   value3 = time    ("9:31 PM")
 Skips our own transmissions, duplicates, and "grok ..." bot commands.
-Config: ~/ranch-bridge/mesh-tools/config.env  (IFTTT_KEY, IFTTT_EVENT, BATCH_SECS, MAX_WAIT_SECS)
+Config: environment or mesh/config.env (IFTTT_KEY, IFTTT_EVENT, BATCH_SECS, MAX_WAIT_SECS)
 """
 import os, threading, time, urllib.parse, urllib.request, json
 import paho.mqtt.client as mqtt

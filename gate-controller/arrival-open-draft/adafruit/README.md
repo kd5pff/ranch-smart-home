@@ -12,7 +12,7 @@ Chosen path (25 Nov 2026, t564u): IFTTT Location → Adafruit IO feed `gate-arri
 | `config.env.example` | Placeholders only (`AIO_USERNAME`, `AIO_KEY`, …) |
 | `aio_arrival.service.example` | systemd unit (not installed) |
 | `tests/test_arrival_logic.py` | Mocked MQTT payloads and HTTP |
-| `firmware/` | gate-1.0.1 notes and host-tested `decide()` (live board is still 1.0.0) |
+| `firmware/` | Draft `/api/open` notes and host-tested `decide()` (not in gate-1.0.2) |
 | `run_tests.sh` | Local tests, no network |
 
 Run `sh run_tests.sh` in this folder. Start with `SETUP.md`.

@@ -10,7 +10,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from pytboss import grills
 
-BASE = Path.home() / "ranch-bridge" / "smoker"
+BASE = Path(__file__).resolve().parent
 def load_env(p):
     d = {}
     if p.exists():
@@ -20,7 +20,7 @@ def load_env(p):
                 k, v = line.split("=", 1); d[k.strip()] = v.strip().strip('"')
     return d
 CFG = load_env(BASE / "config.env")
-IFT = load_env(Path.home() / "ranch-bridge" / "mesh-tools" / "config.env")
+IFT = load_env(BASE.parent / "mesh" / "config.env")
 def c(k, d): return CFG.get(k, os.environ.get(k, d))
 
 HOST = c("GRILL_HOST", "SMOKER_IP")

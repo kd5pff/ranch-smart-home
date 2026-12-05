@@ -4,7 +4,8 @@
 Bind localhost only and sit behind a Cloudflare named tunnel.
 Auth is a Bearer secret. This service may call POST /api/open on the
 gate controller; it must not call POST /api/trigger unless
-ALLOW_TRIGGER_FALLBACK is explicitly set (default off, unsafe on SBC).
+ALLOW_TRIGGER_FALLBACK is explicitly set (default off: /api/trigger pulses OPEN
+with no closed check; the published wiring is COM–NO across OPN, not SBC).
 
 Draft only. Do not install or start this until the owner reviews it.
 Never print or log the secret.
@@ -278,7 +279,7 @@ def main() -> int:
         return 2
     if ALLOW_TRIGGER_FALLBACK:
         log.error("ALLOW_TRIGGER_FALLBACK is set; this draft will not start "
-                  "because /api/trigger can close an open gate")
+                  "because /api/trigger pulses OPEN with no closed check")
         return 2
     log.info("listening on %s:%s -> %s", LISTEN_HOST, LISTEN_PORT, GATE_OPEN_URL)
     ThreadingHTTPServer((LISTEN_HOST, LISTEN_PORT), Handler).serve_forever()

@@ -8,7 +8,7 @@ TX_TOPIC = "ranch/mesh/tx"
 MY_NODE_ID = os.environ.get("MY_NODE_ID", "!00000000")
 MY_NODE_NUM = int(MY_NODE_ID.lstrip("!"), 16)
 BROADCAST = 0xFFFFFFFF
-STATE_DIR = Path.home() / "ranch-bridge" / "mesh-tools" / "state"
+STATE_DIR = Path(os.environ.get("MESH_STATE_DIR", "/opt/ranch-smart-home/var/mesh"))
 STATE_DIR.mkdir(parents=True, exist_ok=True)
 NAMES_FILE = STATE_DIR / "node_names.json"
 

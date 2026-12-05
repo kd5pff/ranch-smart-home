@@ -267,7 +267,7 @@ def interpret_gate_status(status: dict | None, http_code: int | None) -> tuple[s
         return "unknown", "status_unavailable"
     state = status.get("gate_state")
     if state is None:
-        return "unknown", "firmware_too_old"  # gate-1.0.0 has no gate_state
+        return "unknown", "firmware_too_old"  # gate-1.0.2 always sends gate_state
     if state != "closed":
         return str(state), "already_open_or_moving"
     return "closed", ""

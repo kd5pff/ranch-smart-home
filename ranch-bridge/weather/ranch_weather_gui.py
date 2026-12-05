@@ -57,7 +57,7 @@ CYAN, BLUE, ORANGE, RED, GREEN, YELLOW, VIOLET = (
 
 WEB_BASE = "http://127.0.0.1:8080"
 FORECAST_CACHE = Path.home() / "weather" / "forecast_cache.json"
-sys.path.insert(0, str(Path.home() / "ranch-bridge" / "weather-web"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "web"))
 try:
     import forecast_astro  # local sun/moon math (stdlib only)
 except Exception:  # noqa: BLE001
@@ -1543,7 +1543,7 @@ class Dashboard(QWidget):
 
 def main():
     ap = argparse.ArgumentParser(description="Ranch Weather desktop GUI")
-    ap.add_argument("--data-dir", default=str(Path.home() / "ranch-bridge" / "xbee-weather" / "data"))
+    ap.add_argument("--data-dir", default="/opt/ranch-smart-home/var/xbee/data")
     ap.add_argument("--fullscreen", action="store_true")
     ap.add_argument("--demo", action="store_true", help="synthetic sample data (labelled DEMO)")
     ap.add_argument("--screenshot", help="render to PNG and exit")

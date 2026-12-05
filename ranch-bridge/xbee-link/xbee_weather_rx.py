@@ -502,7 +502,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", default=DEFAULT_PORT)
     ap.add_argument("--baud", type=int, default=9600)
-    ap.add_argument("--data-dir", default=str(Path.home() / "ranch-bridge" / "xbee-weather" / "data"))
+    ap.add_argument("--data-dir", default="/opt/ranch-smart-home/var/xbee/data")
     ap.add_argument("--mqtt-host", default="127.0.0.1")
     ap.add_argument("--mqtt-port", type=int, default=1883)
     ap.add_argument("--topic-prefix", default="ranch/weather/xbee")

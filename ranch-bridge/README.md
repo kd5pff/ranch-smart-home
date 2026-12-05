@@ -1,7 +1,7 @@
 # ranch-bridge (Raspberry Pi 5)
 
-The always-on hub. Everything runs as a systemd service (see [`systemd/`](systemd/)); the unit files assume a user
-called `ranch` and a checkout under `/home/ranch/ranch-bridge`, so adjust the paths for your own Pi.
+The always-on hub. Everything runs as a systemd service (see [`systemd/`](systemd/)). The units expect this
+repository at `/opt/ranch-smart-home` and a service account named `ranch`. See [Install the systemd units](#install-the-systemd-units).
 
 | Folder | Service | What it does |
 |---|---|---|
@@ -21,8 +21,49 @@ called `ranch` and a checkout under `/home/ranch/ranch-bridge`, so adjust the pa
 1. Copy `aio/config.env.example`, `mesh/config.env.example`, `smoker/config.env.example`, `weather/weather.env.example`
    to `config.env` / `.env` next to the code and `chmod 600` them.
 2. Set `RANCH_LAT`, `RANCH_LON` and `NWS_STATION_ID` for your location.
-3. Replace placeholders in unit files and default URLs (`RANCH_BRIDGE_IP`, `SMOKER_IP`, `MESH_NODE_IP`, `FTDI_SERIAL`, ...).
-4. Install the units you need, `systemctl daemon-reload`, `systemctl enable --now <unit>`.
+3. Replace placeholders in default URLs (`RANCH_BRIDGE_IP`, `SMOKER_IP`, `MESH_NODE_IP`, `FTDI_SERIAL`, ...).
+4. Install the units as below.
+
+## Install the systemd units
+
+`ExecStart` and `WorkingDirectory` use the repo layout under `/opt/ranch-smart-home`
+(`ranch-bridge/weather/weather_ingest.py`, `ranch-bridge/xbee-link/xbee_weather_rx.py`, and so on).
+To install somewhere else, symlink that prefix at the real checkout, or edit `/opt/ranch-smart-home` in
+`systemd/*.service` and `systemd/*.service.d/*`.
+
+```bash
+sudo ln -sfn /path/to/ranch-smart-home /opt/ranch-smart-home
+sudo useradd --system --user-group --groups dialout,gpio,input,video ranch || true
+sudo mkdir -p /opt/ranch-smart-home/var/weather /opt/ranch-smart-home/var/xbee/data
+sudo chown -R ranch:ranch /opt/ranch-smart-home/var
+sudo cp ranch-bridge/systemd/*.service /etc/systemd/system/
+sudo cp -a ranch-bridge/systemd/*.service.d /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ranch-weather-web.service   # and any other unit you want
+```
+
+Copy these examples to the filenames the units and scripts read, then `chmod 600` them:
+`aio/config.env` (from `aio/config.env.example`), `mesh/config.env`, `mesh/mesh-popup.env`,
+`screen/screen-control.env`, and `smoker/config.env`. Weather programs read `RANCH_LAT`, `RANCH_LON`,
+`NWS_STATION_ID`, and `TEMP_OFFSET_F` from the environment (`weather/weather.env.example`); the
+`temp-offset.conf` drop-in sets `TEMP_OFFSET_F` for the ingest service. Units run `/usr/bin/python3`.
+Point `ExecStart` at a virtualenv interpreter if a service needs extra packages.
+
+Runtime files, not source:
+
+| Path | Used by |
+|---|---|
+| `/opt/ranch-smart-home/var/weather/latest.json` | `ranch-weather-bridge`, `ranch-weather-web` |
+| `/opt/ranch-smart-home/var/xbee/wifi-tty` | `wx-wifi-tty`, and `xbee-weather-rx` when `wifi-port.conf` is installed |
+| `/opt/ranch-smart-home/var/xbee/legacy-weather-tty` | `xbee-weather-rx`, and `ranch-weather-bridge` when `port.conf` is installed |
+| `/opt/ranch-smart-home/var/xbee/data` | `xbee-weather-rx` (also `rain_state.json` and `latest.json`) |
+| `/opt/ranch-smart-home/var/mesh/` | mesh name cache, wind-alert state |
+
+`ranch-weather-bridge.service.d/port.conf` reads the XBee PTY instead of `/dev/ttyUSB0`.
+`xbee.conf` waits for that PTY. `temp-offset.conf` sets `TEMP_OFFSET_F`.
+`xbee-weather-rx.service.d/wifi-port.conf` reads the Wi-Fi shim instead of the FTDI adapter
+(`FTDI_SERIAL` in the base unit). Replace that id before enabling the serial path.
+Screen and mesh drop-ins only change boot order so they start after Wayland.
 
 ## Design notes
 

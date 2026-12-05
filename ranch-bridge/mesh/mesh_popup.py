@@ -21,7 +21,7 @@ Screen wake
   On every new message it sends SIGUSR1 to screen-control.service (counts as activity there,
   turns the HDMI panel on if it was off). Falls back to `wlopm --on` if that service is down.
 
-Config (environment, see /home/ranch/mesh-popup/mesh-popup.env):
+Config (environment, see mesh-popup.env next to this script):
   MP_DURATION=15          seconds each message stays visible
   MP_MAX_VISIBLE=3        max cards on screen at once (others wait in a queue)
   MP_MQTT_HOST=127.0.0.1  MP_MQTT_PORT=1883  MP_TOPICS=ranch/mesh/rx
@@ -51,7 +51,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-HOME = Path.home()
 DURATION = float(os.environ.get("MP_DURATION", "15"))
 MAX_VISIBLE = int(os.environ.get("MP_MAX_VISIBLE", "3"))
 MQTT_HOST = os.environ.get("MP_MQTT_HOST", "127.0.0.1")
@@ -66,8 +65,8 @@ OUTPUT_NAME = os.environ.get("MP_OUTPUT", "HDMI-A-1")
 TOP_MARGIN = int(os.environ.get("MP_TOP_MARGIN", "64"))
 SIDE_MARGIN = int(os.environ.get("MP_SIDE_MARGIN", "28"))
 MAX_STACK_PX = int(os.environ.get("MP_MAX_STACK_PX", "500"))
-SHARED_NAMES = Path(os.environ.get("MP_NAMES_FILE", str(HOME / "ranch-bridge/mesh-tools/state/node_names.json")))
-CACHE_FILE = Path(os.environ.get("MP_CACHE_FILE", str(HOME / "mesh-popup/node-cache.json")))
+SHARED_NAMES = Path(os.environ.get("MP_NAMES_FILE", "/opt/ranch-smart-home/var/mesh/node_names.json"))
+CACHE_FILE = Path(os.environ.get("MP_CACHE_FILE", "/opt/ranch-smart-home/var/mesh/node-cache.json"))
 BROADCAST = 0xFFFFFFFF
 
 
@@ -119,7 +118,7 @@ def to_num(v):
 # ----------------------------- node names -----------------------------
 class Names:
     """longName/shortName from NODEINFO packets seen on MQTT (own cache) + the shared
-    mesh-tools name file (longName only, maintained by mesh-ifttt-recap)."""
+    shared name file (longName only, maintained by mesh_recap_ifttt.py)."""
 
     def __init__(self):
         self.cache = {}

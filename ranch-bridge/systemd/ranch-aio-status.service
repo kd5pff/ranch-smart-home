@@ -1,3 +1,5 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
 [Unit]
 Description=Ranch mesh and gate publisher to Adafruit IO
 After=network-online.target docker.service
@@ -7,9 +9,9 @@ Wants=network-online.target
 Type=simple
 User=ranch
 Group=ranch
-WorkingDirectory=/home/ranch/ranch-bridge/aio-weather
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/aio
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 /home/ranch/ranch-bridge/aio-weather/aio_status.py
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/aio/aio_status.py
 Restart=on-failure
 RestartSec=30
 

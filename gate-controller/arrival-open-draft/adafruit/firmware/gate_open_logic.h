@@ -1,6 +1,7 @@
 #pragma once
-// Pure /api/open decision logic (no Arduino). Draft for firmware gate-1.0.1.
-// Not copied into the live yunshan-relay tree and not flashed.
+// Pure /api/open decision logic (no Arduino). Draft only.
+// Not copied into yunshan-relay (gate-1.0.2) and not flashed.
+// gate-1.0.2 already reports gate_state and pulses OPN via COM–NO, not SBC.
 #include <stdint.h>
 
 namespace gateopen {

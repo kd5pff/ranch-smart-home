@@ -67,8 +67,8 @@ guard in `gate.h` refuses GPIO0/2/15/16, TX/RX and the flash pins (6–11) for t
 - `GET /gate`: status page in the Ranch Project Dashboard colors (bg `#10120e`, panels `#191c14` / `#22261b`, ink `#f4f0e6`, brass `#e4c79a`,
   green `#d7f0a8`, moss `#8eae62`). A large **Hold to open** button sits at the top, above the status table. It must be held for **2 seconds**
   continuously (progress fill); releasing early cancels and does not fire. Works with touch (Android Chrome) and mouse. There is **no token**
-  field. `GET /` redirects there. A static preview of the page is at `preview/gate-1.0.0.html`.
-- `GET /api/status`: JSON with fw (`gate-1.0.0`), uptime, IP, RSSI, relay state/pin/level, cooldown left, trigger count, last trigger time/age/IP/source,
+  field. `GET /` redirects there.
+- `GET /api/status`: JSON with fw (`gate-1.0.2`), `gate_state` (`closed` or `not_closed` when `OPTO_MEANS_CLOSED` is 1), uptime, IP, RSSI, relay state/pin/level, cooldown left, trigger count, last trigger time/age/IP/source,
   last off reason, reset reason, free heap, and `opto{pin, trigger_enabled, active, raw_active, armed, edges, triggers, refused}`. No secrets.
 - `POST /api/trigger`, checked in this order (no token, no bad-token lockout):
   1. The client must be in IOT_SUBNET_CIDR or LAN_SUBNET_CIDR and reach the board via its station IP → else **403**.

@@ -1,26 +1,25 @@
-# Proposed firmware additions (gate-1.0.1) — draft, not applied
+# Proposed `/api/open` (draft, not applied)
 
-Live tree stays at `yunshan-relay` / firmware **gate-1.0.0**.
-Do not copy these into that tree or flash until the owner reviews.
+Published tree: `yunshan-relay`, firmware **gate-1.0.2**.
+
+gate-1.0.2 already reports `gate_state` (`closed` or `not_closed`) and pulses **COM and NO** across the LA500UL **OPN (+)** and **COM (−)**. That is an OPEN contact, **not SBC**. Do not copy this draft in or flash it until the owner reviews it.
 
 ## config.h
 
+gate-1.0.2 already has `OPTO_MEANS_CLOSED 1`. The draft only adds the arrival cooldown:
+
 ```c
-// Opto (GPIO5) is wired to LA500 AUX Close Limit, N.C. contact, fail-safe:
-// opto active (pin LOW) means "confirmed fully closed".
-// Leave OPTO_TRIGGER_ENABLED 0 — this input is state, not a trigger.
-#define OPTO_MEANS_CLOSED 1
 #define ARRIVAL_COOLDOWN_MS 120000UL
 ```
 
 ## /api/status
 
-Add `"gate_state":"closed"|"not_closed"|"unknown"` derived from the debounced opto
-when `OPTO_MEANS_CLOSED` is 1 (`closed` iff `opto.stableActive()`). No other new secrets.
+gate-1.0.2 already sends `"gate_state":"closed"|"not_closed"` from the debounced opto
+(`closed` when `opto.stableActive()`). No new secrets.
 
 ## POST /api/open
 
-Same LAN allow-list, boot hold-off, busy (409), and pulse watchdog as `/api/trigger`.
+Not in gate-1.0.2. Same LAN allow-list, boot hold-off, busy (409), and pulse watchdog as `/api/trigger`.
 
 Then, in order:
 
@@ -30,7 +29,7 @@ Then, in order:
 2. If a dedicated arrival cooldown is not ready → 429 with `retry_after_s`.
 3. Otherwise start the 500 ms pulse, mark both cooldowns, `last_trigger_source="http-open"`.
 
-`POST /api/trigger` stays the manual toggle for the hold-to-open/close page (10 s cooldown).
+`POST /api/trigger` stays the manual OPEN pulse for the hold-to-open page (10 s cooldown, no `gate_state` check). It is not an SBC toggle.
 
 ## Tests
 

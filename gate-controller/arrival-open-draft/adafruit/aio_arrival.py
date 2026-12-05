@@ -315,7 +315,7 @@ def _make_client():
 
 def validate_config() -> int:
     if ALLOW_TRIGGER_FALLBACK:
-        log.error("ALLOW_TRIGGER_FALLBACK is set; refusing to start (/api/trigger can close an open gate)")
+        log.error("ALLOW_TRIGGER_FALLBACK is set; refusing to start (/api/trigger pulses OPEN with no closed check)")
         return 2
     if AIO_PORT != 8883:
         log.error("refusing non-TLS port %s; set AIO_PORT=8883", AIO_PORT)

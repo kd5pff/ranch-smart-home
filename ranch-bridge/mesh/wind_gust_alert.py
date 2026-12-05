@@ -21,7 +21,7 @@ REPEAT = int(os.environ.get("REPEAT_SECS", "3600"))
 BUMP = float(os.environ.get("BUMP_MPH", "10"))
 STALE = int(os.environ.get("STALE_SECS", "1800"))
 DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]
-STATE = Path.home() / "ranch-bridge" / "mesh-tools" / "state" / "wind_alert.json"
+STATE = Path(os.environ.get("WIND_STATE", "/opt/ranch-smart-home/var/mesh/wind_alert.json"))
 STATE.parent.mkdir(parents=True, exist_ok=True)
 
 def log(*a): print(time.strftime("%Y-%m-%d %H:%M:%S"), *a, flush=True)

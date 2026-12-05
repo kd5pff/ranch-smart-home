@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish ranch mesh and gate status to Adafruit IO.
 
-Reuses aio-weather/config.env (same AIO_USERNAME / AIO_KEY / AIO_GROUP).
+Reads config.env beside this script (same AIO_USERNAME / AIO_KEY / AIO_GROUP).
 The AIO key is never logged.
 
 Feeds in group ranch-weather (keys the Garmin face already parses):
@@ -48,8 +48,8 @@ DEFAULT_HEARTBEAT_S = 300
 DEFAULT_SNIPPET_MAX = 24
 BACKFILL_LOG_SINCE = "168h"
 BACKFILL_CONTAINER = "mesh-bridge"
-NAMES_SHARED = Path("/home/ranch/ranch-bridge/mesh-tools/state/node_names.json")
-NAMES_CACHE = Path("/home/ranch/mesh-popup/node-cache.json")
+NAMES_SHARED = Path("/opt/ranch-smart-home/var/mesh/node_names.json")
+NAMES_CACHE = Path("/opt/ranch-smart-home/var/mesh/node-cache.json")
 
 FEEDS = (
     ("nodes", "Nodes"),

@@ -33,10 +33,10 @@ import serial  # pyserial (from ~/.venvs/xbee-weather)
 
 PORT = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_FTDI_SERIAL-if00-port0"
 FTDI_SERIAL = "FTDI_SERIAL"
-LATEST = "/home/ranch/ranch-bridge/xbee-weather/data/latest.json"
+LATEST = "/opt/ranch-smart-home/var/xbee/data/latest.json"
 RX_UNIT = "xbee-weather-rx.service"
 BRIDGE_UNIT = "ranch-weather-bridge.service"
-STATE = "/home/ranch/ranch-bridge/xbee-weather/data/watchdog.json"
+STATE = "/opt/ranch-smart-home/var/xbee/data/watchdog.json"
 
 
 def log(*a):

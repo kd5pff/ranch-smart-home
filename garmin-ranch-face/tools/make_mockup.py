@@ -39,18 +39,17 @@ FAULT = (0xFF, 0xAA, 0xAA)
 FONT_DIR_SSP = Path("/usr/share/fonts/truetype/sand-box/custom/Source Sans Pro")
 FONT_DIR_BC = Path("/usr/share/fonts/truetype/sand-box/google/Barlow Condensed")
 
-# --- SAMPLE DATA (not live) -------------------------------------------------
-# Example figures for the mockup, not a surveyed place. Sunrise and sunset
-# are 35.0000, -97.0000 (America/Chicago) on 25 Nov 2026, rounded to the minute.
-# Weather, elevation, steps, heart rate, and battery are sample values.
-# Mesh and gate lines are placeholders. Moon phase is computed for 25 Nov 2026.
+# --- DEMO DATA (not a device reading) ---------------------------------------
+# Clock, battery, heart rate, steps, elevation, and barometer are round demo
+# figures. Sunrise and sunset are 35.0000, -97.0000 (America/Chicago) on
+# 25 Nov 2026, rounded to the minute. Moon phase is computed for that date.
 SAMPLE = {
-    "time": "20:29",
+    "time": "12:00",
     "dow": "WED",
     "day": "25",
     "mon": "NOV",
-    "battery": 81,
-    "hr": 94,
+    "battery": 50,
+    "hr": 60,
     "temp_f": 39,
     "wind": 8,
     "gust": 19,
@@ -62,9 +61,9 @@ SAMPLE = {
     "gate": "CLOSED",
     "sunrise": "7:12",
     "sunset": "17:18",
-    "steps": "3,693",
-    "elev_ft": 787,
-    "baro_inhg": "29.14",
+    "steps": "5,000",
+    "elev_ft": 1000,
+    "baro_inhg": "29.92",
     "moon_year": 2026,
     "moon_month": 11,
     "moon_day": 25,

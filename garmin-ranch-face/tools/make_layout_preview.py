@@ -3,7 +3,8 @@
 ~/.Garmin/ConnectIQ/Devices/fenix5plus/simulator.json (same FNT_FENIX5_*
 files as the fenix 5: xtiny/tiny 26 px, numberHot 52 px).
 
-Sample layout values, not a live reading and not a surveyed place.
+Demo layout values, not a device reading and not a surveyed place.
+Clock, battery, heart rate, steps, elevation, and barometer are round figures.
 Sunrise 7:16 and sunset 5:16 are the example coordinates 35.0000, -97.0000
 (America/Chicago) on 29 Nov 2026, rounded to the minute. Text is top-aligned inside each
 getFontHeight() band, the same way Connect IQ drawText works without
@@ -41,17 +42,17 @@ H_TIME = 52
 SIZE = 240
 CX = SIZE // 2
 
-BAT = 72
-HR = 66
+BAT = 50
+HR = 60
 DATE = "SUN 29 NOV"
-TIME = "20:03"
+TIME = "12:00"
 STATUS = "SET KEY"
 MESH = "--"
 GATE = "--"
-ELEV = "808 ft"
-BARO = "28.87 in"
+ELEV = "1000 ft"
+BARO = "29.92 in"
 RISE = "7:16"
-STEPS = "3,437"
+STEPS = "5,000"
 SET = "5:16"
 
 

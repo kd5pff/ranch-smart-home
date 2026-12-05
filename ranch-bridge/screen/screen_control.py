@@ -10,7 +10,7 @@ method is Wayland DPMS via `wlopm` (falls back to `wlr-randr --off/--on`).
 
 Every setting below can be overridden with an environment variable named
 SC_<SETTING>, e.g. SC_IDLE_TIMEOUT=300 (the systemd unit reads
-/home/ranch/screen-control/screen-control.env), or with CLI flags.
+/opt/ranch-smart-home/ranch-bridge/screen/screen-control.env), or with CLI flags.
 
 Usage:
   screen_control.py                 run the service loop

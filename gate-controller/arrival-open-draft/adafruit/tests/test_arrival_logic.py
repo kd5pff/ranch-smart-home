@@ -144,7 +144,7 @@ class HttpMockTests(unittest.TestCase):
         def http(method, url, timeout=5):
             self.calls.append((method, url))
             if url.endswith("/api/status"):
-                body, code = status_map.get("status", ({"fw": "gate-1.0.1", "gate_state": "closed"}, 200))
+                body, code = status_map.get("status", ({"fw": "gate-1.0.2", "gate_state": "closed"}, 200))
             elif url.endswith("/api/open"):
                 body, code = status_map.get("open", ({"ok": True, "opened": True, "gate_state": "closed"}, 200))
             elif url.endswith("/api/trigger"):
@@ -188,7 +188,7 @@ class HttpMockTests(unittest.TestCase):
         self.assertTrue(any(not isinstance(x, tuple) for x in seen))  # IFTTT request
 
     def test_skips_when_not_closed(self):
-        http = self._http({"status": ({"fw": "gate-1.0.1", "gate_state": "not_closed"}, 200)})
+        http = self._http({"status": ({"fw": "gate-1.0.2", "gate_state": "not_closed"}, 200)})
         ev = S.handle_message(
             aio_json({"secret": SECRET, "who": "owner"}),
             now=NOW, http=http, publisher=lambda p: None, ifttt_opener=lambda *a, **k: None,
@@ -198,7 +198,8 @@ class HttpMockTests(unittest.TestCase):
         self.assertEqual([c[0] for c in self.calls], ["GET"])  # no POST
 
     def test_firmware_too_old_no_trigger_fallback(self):
-        http = self._http({"status": ({"fw": "gate-1.0.0", "ready": True}, 200)})
+        # A status body with no gate_state. gate-1.0.2 always sends the field.
+        http = self._http({"status": ({"fw": "no-gate-state", "ready": True}, 200)})
         ev = S.handle_message(
             aio_json({"secret": SECRET, "who": "owner"}),
             now=NOW, http=http, publisher=lambda p: None, ifttt_opener=lambda *a, **k: None,

@@ -1,0 +1,22 @@
+# NOT installed by merely unpacking this archive. install.sh copies it.
+# The D1 mini at SERIAL_WIFI_SHIM_IP dials out to this host.
+# Listens on 0.0.0.0:4210, one client, a new connection replaces a stale one.
+# The Pi firewall, if any, must allow TCP 4210 from SERIAL_WIFI_SHIM_IP.
+
+[Unit]
+Description=TCP to PTY shim for xbee-weather-rx
+Before=xbee-weather-rx.service
+After=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=dialout
+WorkingDirectory=/home/ranch/ranch-bridge/xbee-weather
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ranch/.venvs/xbee-weather/bin/python /home/ranch/ranch-bridge/xbee-weather/wifi-shim/wifi_shim.py --bind 0.0.0.0 --port 4210 --link /home/ranch/ranch-bridge/xbee-weather/wifi-tty
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

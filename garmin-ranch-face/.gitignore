@@ -1,0 +1,5 @@
+# Build-time private secrets (contains the AIO key). Never commit.
+.private-build/
+source/AioSecrets.mc
+resources/settings/properties-private.xml
+out-files/RanchFace-settings.json

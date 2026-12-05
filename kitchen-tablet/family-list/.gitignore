@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+data/*.json
+data/*.json.bak
+data/*.tmp
+logs/*
+!logs/.gitkeep
+!data/.gitkeep
+.DS_Store
+Thumbs.db

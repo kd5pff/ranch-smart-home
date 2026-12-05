@@ -1,0 +1,17 @@
+[Unit]
+Description=Ranch weather dashboard (HTTP :8080)
+After=network-online.target ranch-weather-bridge.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/home/ranch/ranch-bridge/weather-web
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ranch/ranch-bridge/weather-web/server.py --host 0.0.0.0 --port 8080 --json /home/ranch/weather/latest.json
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

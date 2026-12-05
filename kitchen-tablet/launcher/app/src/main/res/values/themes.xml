@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RanchLauncher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#10120E</item>
+        <item name="android:statusBarColor">#10120E</item>
+        <item name="android:navigationBarColor">#10120E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:colorBackground">#10120E</item>
+        <item name="android:colorPrimary">#E4C79A</item>
+        <item name="android:navigationBarDividerColor">#10120E</item>
+    </style>
+</resources>

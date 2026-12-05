@@ -1,0 +1,21 @@
+[Unit]
+Description=Ranch touchscreen power control (PIR GPIO24 + touch wake, idle off)
+After=multi-user.target systemd-user-sessions.service
+Wants=systemd-user-sessions.service
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+SupplementaryGroups=gpio input video
+WorkingDirectory=/home/ranch/screen-control
+Environment=PYTHONUNBUFFERED=1
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+EnvironmentFile=-/home/ranch/screen-control/screen-control.env
+ExecStart=/usr/bin/python3 /home/ranch/screen-control/screen_control.py
+Restart=on-failure
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

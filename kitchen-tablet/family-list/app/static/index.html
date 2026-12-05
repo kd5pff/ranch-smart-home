@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A3D6B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Walmart List">
+  <meta name="description" content="Family Walmart shopping list for the kitchen tablet.">
+  <title>Walmart List</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="/icons/icon-192.png" alt="">
+      <h1>Walmart List</h1>
+    </div>
+    <button type="button" class="icon-btn" id="open-settings" aria-label="Edit favorite items">Settings</button>
+  </header>
+
+  <main>
+    <section class="card add-panel" aria-label="Add an item">
+      <div class="who-row">
+        <p class="label">Who's adding?</p>
+        <div class="chips" id="who-chips"></div>
+        <input id="who-other" class="text" type="text" maxlength="40" placeholder="Or type a name" autocomplete="off">
+      </div>
+      <div class="qty-row">
+        <p class="label">How many?</p>
+        <div class="qty-controls">
+          <button type="button" class="step" id="qty-minus" aria-label="Less">−</button>
+          <input id="qty-input" class="qty" type="text" inputmode="numeric" maxlength="30" value="1" aria-label="Quantity">
+          <button type="button" class="step" id="qty-plus" aria-label="More">+</button>
+        </div>
+      </div>
+      <p class="label">Tap a favorite</p>
+      <div class="favorites" id="favorites"></div>
+      <form id="type-form" class="type-row">
+        <label class="sr-only" for="custom-name">Or type anything else</label>
+        <input id="custom-name" class="text grow" type="text" maxlength="80" placeholder="Or type anything else" autocomplete="off">
+        <button type="submit" class="add-btn">Add</button>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Need to get">
+      <h2>Need to get <span class="count" id="pending-count"></span></h2>
+      <ul class="items" id="pending-list"></ul>
+      <p class="empty" id="pending-empty">Nothing on the list yet. Tap a favorite or type an item.</p>
+    </section>
+
+    <section class="card cart-card" aria-label="In the cart">
+      <div class="section-head">
+        <h2>In the cart <span class="count" id="cart-count"></span></h2>
+        <button type="button" class="text-btn" id="clear-cart">Clear these</button>
+      </div>
+      <ul class="items cart-items" id="cart-list"></ul>
+      <p class="empty" id="cart-empty">Nothing marked in the cart yet.</p>
+    </section>
+  </main>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <dialog id="edit-dialog">
+    <form id="edit-form" method="dialog">
+      <h2>Edit item</h2>
+      <label>Item
+        <input id="edit-name" class="text" type="text" maxlength="80" required>
+      </label>
+      <label>How many
+        <input id="edit-qty" class="text" type="text" maxlength="30">
+      </label>
+      <label>Who added it
+        <input id="edit-who" class="text" type="text" maxlength="40">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="text-btn danger" id="edit-delete">Remove</button>
+        <button type="button" class="text-btn" id="edit-cart">Mark in cart</button>
+        <span class="grow"></span>
+        <button type="button" class="text-btn" id="edit-cancel">Cancel</button>
+        <button type="submit" class="add-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <div class="settings">
+      <h2>Favorite items</h2>
+      <p class="hint">These show as the big buttons on the main page. Drag the order with the arrows.</p>
+      <ul class="fav-edit" id="fav-edit-list"></ul>
+      <form id="fav-add-form" class="type-row">
+        <input id="fav-new" class="text grow" type="text" maxlength="80" placeholder="Add a favorite" autocomplete="off">
+        <button type="submit" class="add-btn">Add</button>
+      </form>
+      <div class="dialog-actions">
+        <span class="grow"></span>
+        <button type="button" class="add-btn" id="close-settings">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

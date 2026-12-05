@@ -1,0 +1,29 @@
+# Draft unit only — do NOT install or enable this on the BeagleBone,
+# the ranch Pi, or any other machine unless the owner asks to deploy it.
+#
+# After the pin map is verified, a typical install (not done here) would be:
+#   sudo cp systemd/beaglebone-weather.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now beaglebone-weather.service
+
+[Unit]
+Description=BeagleBone Green weather station (WeatherStation_Efficient CSV)
+Documentation=file:///opt/beaglebone-weather/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=debian
+Group=debian
+WorkingDirectory=/opt/beaglebone-weather
+# Edit the pin arguments once the meter checklist is done. Do not use
+# --accept-unverified on a unit that will run unattended.
+ExecStart=/usr/bin/python3 /opt/beaglebone-weather/weather_station.py --pulse-debug
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

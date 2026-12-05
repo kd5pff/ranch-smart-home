@@ -1,0 +1,17 @@
+[Unit]
+Description=Ranch weather publisher to Adafruit IO
+After=network-online.target ranch-weather-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/home/ranch/ranch-bridge/aio-weather
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ranch/ranch-bridge/aio-weather/aio_weather.py
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

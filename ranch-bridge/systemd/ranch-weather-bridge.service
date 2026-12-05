@@ -1,0 +1,24 @@
+[Unit]
+Description=Ranch weather serial → MQTT/file bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/home/ranch
+Environment=PYTHONUNBUFFERED=1
+# PORT is substituted by install script into a drop-in or override; default ttyUSB1 often Arduino when Heltec is ttyUSB0
+ExecStart=/home/ranch/.venvs/weather/bin/python /home/ranch/ranch-bridge/scripts/weather_ingest.py \
+  --port /dev/ttyUSB1 \
+  --baud 9600 \
+  --mqtt-host 127.0.0.1 \
+  --mqtt-topic ranch/weather/current \
+  --every 5 \
+  --out /home/ranch/weather/latest.json
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

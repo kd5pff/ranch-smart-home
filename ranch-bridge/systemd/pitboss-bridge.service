@@ -1,0 +1,14 @@
+[Unit]
+Description=Pit Boss smoker -> MQTT bridge (read-only)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=ranch
+WorkingDirectory=/home/ranch/ranch-bridge/smoker
+ExecStart=/home/ranch/pitboss-venv/bin/python /home/ranch/ranch-bridge/smoker/pitboss_bridge.py
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

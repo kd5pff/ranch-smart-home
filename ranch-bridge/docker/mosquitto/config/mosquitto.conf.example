@@ -1,0 +1,17 @@
+# Example Mosquitto config for a local ranch-bridge.
+# Copy this file to mosquitto.conf (gitignored) in the same directory.
+# Add your own password file and ACL before the broker is reachable
+# beyond this machine. No passwords are included here.
+#
+#   mosquitto_passwd -c password.txt your-user
+#   # then uncomment password_file below
+
+persistence false
+
+listener 1883
+allow_anonymous false
+# password_file /mosquitto/config/password.txt
+
+listener 9001
+protocol websockets
+allow_anonymous false

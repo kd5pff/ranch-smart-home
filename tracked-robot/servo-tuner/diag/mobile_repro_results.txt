@@ -1,0 +1,8 @@
+== v0.2.2 page (mobile emulation, 4x CPU throttle): {'messages': 120, 'holds': 94, 'hold_interval_median_ms': 100, 'max_feed_gap_ms': 101, 'first_hold_after_enable_ms': 26, 'stops_sent': 0}; page events: ['blur', 'blur']
+    typical phone Wi-Fi: loss 1%, ESP modem sleep ON (Arduino default), DTIM 1 -> {'runs': 100, 'runs_with_timeout': 100, 'timeouts_per_min': 4.25}
+    bad phone Wi-Fi: loss 2%, ESP modem sleep ON, DTIM 3 -> {'runs': 100, 'runs_with_timeout': 100, 'timeouts_per_min': 8.42}
+    worst case: loss 2%, modem sleep ON, DTIM 3 -> {'runs': 100, 'runs_with_timeout': 100, 'timeouts_per_min': 8.42}
+== v0.2.3 page (mobile emulation, 4x CPU throttle): {'messages': 75, 'holds': 49, 'hold_interval_median_ms': 200, 'max_feed_gap_ms': 202, 'first_hold_after_enable_ms': 0, 'stops_sent': 0}; page events: ['blur', 'blur']
+    typical phone Wi-Fi: loss 1%, ESP modem sleep OFF (setSleep(false)), DTIM 1 -> {'runs': 100, 'runs_with_timeout': 0, 'timeouts_per_min': 0.0}
+    bad phone Wi-Fi: loss 2%, ESP modem sleep OFF, DTIM 3 -> {'runs': 100, 'runs_with_timeout': 0, 'timeouts_per_min': 0.0}
+    worst case: loss 2%, modem sleep ON, DTIM 3 -> {'runs': 100, 'runs_with_timeout': 0, 'timeouts_per_min': 0.0}

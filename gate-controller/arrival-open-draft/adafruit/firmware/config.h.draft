@@ -1,0 +1,14 @@
+// Additions for firmware gate-1.0.1 (draft — do not merge or flash until the owner reviews).
+// Start from the live gate-1.0.0 config.h and add / change only the lines below.
+
+#define FW_VERSION "gate-1.0.1"
+
+// Opto (GPIO5) is wired to LA500 AUX1 Close Limit, N.C. contact, fail-safe:
+// opto active (pin LOW, already OPTO_ACTIVE_LOW 1) means "confirmed fully closed".
+// Leave OPTO_TRIGGER_ENABLED 0 — this input is state, not a trigger.
+#define OPTO_MEANS_CLOSED 1
+#define ARRIVAL_COOLDOWN_MS 120000UL
+
+// Existing values stay: RELAY_PULSE_MS 500, RELAY_MAX_ON_MS 2000,
+// GATE_COOLDOWN_MS 10000 (manual /api/trigger), GATE_BOOT_HOLDOFF_MS 5000,
+// ALLOW_NETS IOT_SUBNET_CIDR and LAN_SUBNET_CIDR.

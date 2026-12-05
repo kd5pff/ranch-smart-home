@@ -1,0 +1,8 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <setting propertyKey="@Properties.aioUser" title="@Strings.AioUserTitle">
+        <settingConfig type="alphaNumeric" maxLength="32"/>
+    </setting>
+    <setting propertyKey="@Properties.aioKey" title="@Strings.AioKeyTitle">
+        <settingConfig type="password" maxLength="64"/>
+    </setting>
+</settings>

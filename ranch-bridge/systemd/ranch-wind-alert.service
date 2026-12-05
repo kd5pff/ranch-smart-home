@@ -1,0 +1,15 @@
+[Unit]
+Description=Ranch wind gust alert to IFTTT (mesh-tools/wind_gust_alert.py)
+After=network-online.target ranch-weather-web.service
+Wants=network-online.target
+
+[Service]
+User=ranch
+WorkingDirectory=/home/ranch/ranch-bridge/mesh-tools
+EnvironmentFile=/home/ranch/ranch-bridge/mesh-tools/config.env
+ExecStart=/home/ranch/.venvs/meshtastic/bin/python -u /home/ranch/ranch-bridge/mesh-tools/wind_gust_alert.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

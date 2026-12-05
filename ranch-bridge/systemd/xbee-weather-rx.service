@@ -1,0 +1,22 @@
+[Unit]
+Description=Ranch XBee weather receiver (XBee serial -> files + MQTT ranch/weather/xbee/#)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=dialout
+WorkingDirectory=/home/ranch/ranch-bridge/xbee-weather
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/ranch/.venvs/xbee-weather/bin/python /home/ranch/ranch-bridge/xbee-weather/receiver/xbee_weather_rx.py \
+  --port /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_FTDI_SERIAL-if00-port0 \
+  --baud 9600 \
+  --data-dir /home/ranch/ranch-bridge/xbee-weather/data \
+  --mqtt-host 127.0.0.1 --topic-prefix ranch/weather/xbee \
+  --legacy-pty /home/ranch/ranch-bridge/xbee-weather/legacy-weather-tty
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- LAN and Tailscale ranch endpoints are HTTP-only. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">RANCH_BRIDGE_IP</domain>
+        <domain includeSubdomains="true">RANCH_BRIDGE_TAILSCALE_IP</domain>
+        <domain includeSubdomains="true">GATE_CONTROLLER_IP</domain>
+        <domain includeSubdomains="true">TEMP_RV_IP</domain>
+        <domain includeSubdomains="true">TEMP_RV_HOST</domain>
+        <domain includeSubdomains="true">local</domain>
+    </domain-config>
+</network-security-config>

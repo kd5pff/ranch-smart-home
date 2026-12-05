@@ -1,0 +1,23 @@
+[Unit]
+Description=Ranch Meshtastic text popup on the touchscreen (MQTT ranch/mesh/rx -> layer-shell overlay)
+After=network-online.target docker.service ranch-mesh-bridge.service screen-control.service systemd-user-sessions.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/home/ranch/mesh-popup
+Environment=PYTHONUNBUFFERED=1
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=GDK_BACKEND=wayland
+Environment=NO_AT_BRIDGE=1
+EnvironmentFile=-/home/ranch/mesh-popup/mesh-popup.env
+ExecStart=/usr/bin/python3 /home/ranch/mesh-popup/mesh_popup.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

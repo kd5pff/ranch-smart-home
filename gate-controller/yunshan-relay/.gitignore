@@ -1,0 +1,4 @@
+gate_controller/secrets.h
+private/
+build/
+backup/

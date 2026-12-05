@@ -1,0 +1,10 @@
+// Proposed additions on top of yunshan-relay config.h (firmware gate-1.0.2).
+// Do not replace FW_VERSION and do not clear OPTO_MEANS_CLOSED (already 1).
+// Not merged and not flashed.
+
+#define ARRIVAL_COOLDOWN_MS 120000UL
+
+// Existing gate-1.0.2 values stay: RELAY_PULSE_MS 500, RELAY_MAX_ON_MS 2000,
+// GATE_COOLDOWN_MS 10000 (manual /api/trigger), GATE_BOOT_HOLDOFF_MS 5000,
+// OPTO_MEANS_CLOSED 1, FW_VERSION "gate-1.0.2".
+// Relay wiring in that tree: COM and NO across OPN (+) and COM (−). Not SBC.

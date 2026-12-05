@@ -1,0 +1,20 @@
+# DRAFT ONLY. Do not copy into /etc/systemd/system or enable until the owner approves.
+# Suggested path once approved: /etc/systemd/system/gate-arrival-webhook.service
+
+[Unit]
+Description=Ranch gate arrival webhook (localhost, behind cloudflared)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ranch
+WorkingDirectory=/opt/ranch-smart-home/var/gate-arrival
+EnvironmentFile=/opt/ranch-smart-home/var/gate-arrival/secrets.env
+ExecStart=/usr/bin/python3 -u /opt/ranch-smart-home/var/gate-arrival/arrival_webhook.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

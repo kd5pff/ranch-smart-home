@@ -1,0 +1,19 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
+[Unit]
+Description=Ranch temperature selector (NWS station vs BeagleBone vs comparator)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/weather
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/weather/temp_selector.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

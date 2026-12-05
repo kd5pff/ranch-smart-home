@@ -1,0 +1,8 @@
+# Optional runtime dependencies on the BeagleBone (Debian).
+# Tests on this box need none of these.
+#
+# Preferred GPIO:  sudo apt install python3-libgpiod
+# Fallback GPIO:   pip3 install Adafruit_BBIO
+# I2C:             sudo apt install python3-smbus
+#                  or pip3 install smbus2
+smbus2

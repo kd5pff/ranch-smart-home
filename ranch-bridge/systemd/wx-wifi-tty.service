@@ -1,0 +1,22 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home.
+# See ranch-bridge/README.md for install. The D1 mini at SERIAL_WIFI_SHIM_IP dials out here.
+# Listens on 0.0.0.0:4210, one client, a new connection replaces a stale one.
+# The Pi firewall, if any, must allow TCP 4210 from SERIAL_WIFI_SHIM_IP.
+
+[Unit]
+Description=TCP to PTY shim for xbee-weather-rx
+Before=xbee-weather-rx.service
+After=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=dialout
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/xbee-link
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/xbee-link/wifi_shim.py --bind 0.0.0.0 --port 4210 --link /opt/ranch-smart-home/var/xbee/wifi-tty
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

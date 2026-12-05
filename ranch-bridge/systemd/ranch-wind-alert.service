@@ -1,0 +1,17 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
+[Unit]
+Description=Ranch wind gust alert to IFTTT (mesh/wind_gust_alert.py)
+After=network-online.target ranch-weather-web.service
+Wants=network-online.target
+
+[Service]
+User=ranch
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/mesh
+EnvironmentFile=/opt/ranch-smart-home/ranch-bridge/mesh/config.env
+ExecStart=/usr/bin/python3 -u /opt/ranch-smart-home/ranch-bridge/mesh/wind_gust_alert.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

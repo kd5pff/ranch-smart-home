@@ -1,0 +1,19 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
+[Unit]
+Description=Ranch weather dashboard (HTTP :8080)
+After=network-online.target ranch-weather-bridge.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/weather/web
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/weather/web/server.py --host 0.0.0.0 --port 8080 --json /opt/ranch-smart-home/var/weather/latest.json
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

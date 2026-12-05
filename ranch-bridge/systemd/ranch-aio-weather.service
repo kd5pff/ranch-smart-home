@@ -1,0 +1,19 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+
+[Unit]
+Description=Ranch weather publisher to Adafruit IO
+After=network-online.target ranch-weather-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=ranch
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/aio
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/aio/aio_weather.py
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

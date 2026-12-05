@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snapmaker A350</title><style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0d1117ee;backdrop-filter:blur(6px);z-index:5}
+h1{font-size:18px;margin:0}.pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#21262d}
+main{display:grid;gap:14px;padding:14px;max-width:1100px;margin:auto;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0d1117;border-radius:10px;padding:10px}.stat .l{color:var(--mut);font-size:12px}.stat .v{font-size:20px;font-weight:650}
+.bar{height:12px;background:#0d1117;border-radius:6px;overflow:hidden;margin:6px 0}.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),#a371f7);width:0;transition:width .5s}
+button{background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;cursor:pointer;min-height:44px}button:active{transform:scale(.97)}
+button.p{background:var(--acc);border-color:var(--acc)}button.d{background:#3d1214;border-color:var(--bad);color:#ffb3ad}button.sel{outline:2px solid var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}input,textarea,select{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;width:100%}
+.jog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mut{color:var(--mut);font-size:13px}#log{font:12px ui-monospace,monospace;white-space:pre-wrap;max-height:140px;overflow:auto;color:var(--mut)}
+.banner{grid-column:1/-1;padding:12px 16px;border-radius:12px;display:none}.cam img{width:100%;border-radius:10px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;max-width:340px}dialog::backdrop{background:#000a}
+.stl-card{grid-column:1/-1}.stl-drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;background:var(--bg);transition:border-color .15s,background .15s}.stl-drop.drag{border-color:var(--acc);background:#14233b}.stl-drop:focus-within{outline:2px solid var(--acc)}.stl-drop input{max-width:430px;margin:12px auto;display:block}.stl-list{list-style:none;padding:0;margin:12px 0 0}.stl-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.stl-meta{flex:1;min-width:0;overflow-wrap:anywhere}.stl-item a{color:#79b8ff;padding:10px}.stl-status{min-height:1.5em;margin-top:10px}.stl-progress{width:100%;accent-color:var(--acc);height:14px}button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:540px){.stl-item{flex-wrap:wrap}.stl-meta{flex-basis:100%}}
+</style></head><body>
+<header><h1>🖨️ Snapmaker A350</h1><span id="state" class="pill">…</span><button id="connbtn" onclick="toggleConn()" style="margin-left:8px">Disconnect</button></header>
+<main>
+<div id="banner" class="banner"></div>
+<section class="card"><h2>Status</h2>
+ <div class="mut" id="head">—</div>
+ <div class="grid" style="margin-top:10px">
+  <div class="stat"><div class="l">Nozzle</div><div class="v" id="noz">—</div></div>
+  <div class="stat"><div class="l">Bed</div><div class="v" id="bed">—</div></div>
+ </div>
+ <div style="margin-top:12px"><div class="row" style="margin:0"><span>Progress</span><span id="pct" style="text-align:right">—</span></div><div class="bar"><div id="bar"></div></div>
+ <div class="row mut" style="margin:0"><span>Elapsed <b id="el">—</b></span><span style="text-align:right">Remaining <b id="rem">—</b></span></div></div>
+ <div class="grid" style="margin-top:10px"><div class="stat"><div class="l">Position X / Y / Z</div><div class="v" id="pos" style="font-size:16px">—</div></div>
+ <div class="stat"><div class="l">Filament</div><div class="v" id="fil" style="font-size:16px">—</div></div></div>
+ <div class="mut" id="file" style="margin-top:8px"></div>
+</section>
+<section class="card"><h2>Job control</h2>
+ <div class="row"><button onclick="act('pause')">⏸ Pause</button><button onclick="act('resume')">▶ Resume</button><button class="d" onclick="confirmDo('Stop the current job? This cannot be undone.',()=>act('stop'))">■ Stop</button></div>
+ <h2 style="margin-top:16px">Upload &amp; print</h2>
+ <input type="file" id="f" accept=".gcode,.nc,.cnc">
+ <div class="row"><button onclick="upload(false)">Upload only</button><button class="p" onclick="confirmDo('Upload and START printing this file?',()=>upload(true))">Upload &amp; start</button></div>
+ <div class="row"><button onclick="confirmDo('Start the file currently loaded on the machine?',()=>act('start'))">Start loaded file</button></div>
+</section>
+<section class="card stl-card" aria-labelledby="stl-title">
+ <h2 id="stl-title">STL model staging <span class="pill">Local files only</span></h2>
+ <p class="mut">Upload models here before slicing in Snapmaker Luban or your preferred slicer. These files stay on the dashboard host — uploading does not send anything to the A350 or start a job.</p>
+ <div class="stl-drop" id="stl-drop">
+  <strong>Drop STL models here</strong><div class="mut">ASCII or binary .stl · up to 50 MiB each · 1 GiB total storage</div>
+  <label for="stl-picker" class="mut">Or choose files</label><input id="stl-picker" type="file" accept=".stl" multiple>
+  <button type="button" id="stl-upload" class="p">Stage selected models</button>
+ </div>
+ <div id="stl-status" class="stl-status mut" role="status" aria-live="polite">Loading staged models…</div>
+ <progress id="stl-progress" class="stl-progress" value="0" max="100" aria-label="Upload progress" hidden></progress>
+ <div class="row"><span class="mut" id="stl-count"></span><button type="button" id="stl-refresh">Refresh files</button></div>
+ <ul class="stl-list" id="stl-list" aria-label="Staged STL files"></ul>
+ <details><summary>Next step: slice, then transfer G-code</summary><p class="mut">Download a staged model below, open it in Luban, select the A350 and correct toolhead/material, then slice it. Review the generated toolpath before using the separate “Upload &amp; print” controls above for sliced G-code. Direct STL-to-printer transfer is not available here.</p></details>
+</section>
+<section class="card"><h2>Move</h2>
+ <div class="row" id="steps"></div>
+ <div class="jog">
+  <span></span><button onclick="jog('Y',1)">Y+</button><button onclick="jog('Z',1)">Z+</button>
+  <button onclick="jog('X',-1)">X−</button><button onclick="confirmDo('Home all axes?',()=>g('G28'))">⌂ Home</button><button onclick="jog('X',1)">X+</button>
+  <span></span><button onclick="jog('Y',-1)">Y−</button><button onclick="jog('Z',-1)">Z−</button>
+ </div>
+</section>
+<section class="card"><h2>Temperature</h2>
+ <div class="row"><input id="tn" type="number" placeholder="Nozzle °C" min="0" max="275"><button onclick="setT('n')">Set nozzle</button></div>
+ <div class="row"><input id="tb" type="number" placeholder="Bed °C" min="0" max="100"><button onclick="setT('b')">Set bed</button></div>
+ <div class="row"><button onclick="setT('pla')">PLA 210/60</button><button onclick="setT('petg')">PETG 240/75</button><button class="d" onclick="g('M104 S0\nM140 S0')">❄ Cooldown</button></div>
+</section>
+<section class="card" id="extrude"><h2>Extrude / Retract</h2>
+ <div class="row"><button id="t0" class="sel" onclick="pickT(0)">Left T0</button><button id="t1" onclick="pickT(1)">Right T1</button></div>
+ <div class="mut" id="xtemp">Nozzle temp: —</div>
+ <div class="row"><label class="mut">Length mm<input id="xlen" type="number" value="10" min="0.1" max="500" step="0.1"></label><label class="mut">Feed mm/min<input id="xfeed" type="number" value="100" min="1" max="1200"></label></div>
+ <div class="row"><button onclick="$('xlen').value=5">5 mm</button><button onclick="$('xlen').value=10">10 mm</button><button onclick="$('xlen').value=50">50 mm</button><button onclick="$('xlen').value=100">100 mm</button></div>
+ <div class="row"><button class="p" onclick="extrude(false)">⬇ Extrude</button><button onclick="extrude(true)">⬆ Retract</button><button id="heat" onclick="heat200()">🔥 Heat to 200</button></div>
+ <div class="mut" id="xwarn"></div>
+</section>
+<section class="card" id="esteps"><h2>E-steps calibration</h2>
+ <div class="mut">Firmware: Snapmaker2-Controller (Marlin 2.0) supports <b>M92</b> / <b>M503</b> / <b>M500</b>. Both dual-extruder nozzles share <b>one</b> E value (stored as “BACKUP DUAL”), so calibrating T0 sets T1 too. Calibration uses the nozzle selected above.</div>
+ <div class="row"><button onclick="readE()">a) Read current E-steps</button></div>
+ <div class="stat"><div class="l">Current E-steps (steps/mm)</div><div class="v" id="ecur">—</div><div class="mut" id="eback"></div></div>
+ <div class="row"><label class="mut">b) Manual E-steps (steps/mm)<input id="eman" type="number" step="0.01" min="100" max="2000" placeholder="e.g. 667.22"></label><button class="d" onclick="eApplyManual()">Apply typed value</button></div>
+ <div class="mut">Type a steps/mm value and apply it directly, or use the measured-extrusion wizard below. Not saved until M500.</div>
+ <ol class="mut" style="padding-left:18px">
+  <li>Heat selected nozzle (≥200 °C for PLA) — use “Heat to 200”.</li>
+  <li>Mark the filament <b>120 mm</b> above the extruder entry.</li>
+  <li>Press “Extrude 100 mm” (F100, slow ~1 min) and wait until it stops.</li>
+  <li>Measure the distance from the entry to your mark and enter it below.</li></ol>
+ <div class="row"><button class="p" onclick="ePush()">c) Extrude 100 mm</button></div>
+ <div class="row"><label class="mut">d) Remaining to mark (mm)<input id="erem" type="number" step="0.1" placeholder="e.g. 20" oninput="eCalc()"></label></div>
+ <div class="stat"><div class="l">Actual extruded → new E-steps</div><div class="v" id="enew">—</div></div>
+ <div class="row"><button class="d" onclick="eApply()">e) Apply M92</button><button class="d" onclick="eSave()">f) Save M500</button><button onclick="eUndo()">↺ Undo</button></div>
+</section>
+<section class="card" id="zoff"><h2>Z offset (first layer)</h2>
+ <div class="mut">T0 = left nozzle, adjusted via <b>M206 Z</b> (moves <b>both</b> nozzles, T1 follows). T1 = right nozzle <i>relative to T0</i>, via <b>M218 T1 Z</b>. More negative value = nozzle <b>higher</b>.</div>
+ <div class="row"><button onclick="zRead()">Read offsets (M503)</button></div>
+ <div class="row"><div class="stat"><div class="l">T0 / global (M206 Z)</div><div class="v" id="z0">—</div></div><div class="stat"><div class="l">T1 rel. T0 (M218 T1 Z)</div><div class="v" id="z1">—</div></div></div>
+ <div class="mut" id="zrel"></div>
+ <div class="row"><button id="zt_all" class="sel" onclick="zTarget('all')">Both nozzles (T0)</button><button id="zt_t1" onclick="zTarget('t1')">T1 only</button></div>
+ <div class="row" id="zsteps"></div>
+ <div class="row"><button onclick="zNudge(1)">⬆ Raise nozzle (further from bed)</button><button onclick="zNudge(-1)">⬇ Lower nozzle (closer)</button></div>
+ <div class="stat"><div class="l">Pending change</div><div class="v" id="zpend">0.00 mm</div></div>
+ <div class="row"><button class="d" onclick="zApply()">Apply</button><button class="d" onclick="eSave()">Save M500</button><button onclick="zUndo()">↺ Undo to session start</button></div>
+ <details><summary class="mut">First-layer adjust guide</summary><ol class="mut" style="padding-left:18px">
+  <li>Print a single-layer square (one per nozzle for T1).</li>
+  <li><b>Too close</b> (transparent, rough ridges, nozzle scraping): <b>Raise 0.02–0.05 mm</b>.</li>
+  <li><b>Too far</b> (round separate lines, gaps, not sticking): <b>Lower 0.02–0.05 mm</b>.</li>
+  <li>Fix T0 with “Both nozzles” first, then fix T1 with “T1 only”.</li>
+  <li>Apply, reprint, repeat with 0.01 steps; Save M500 when happy.</li></ol>
+  <div class="mut">During a print, use the touchscreen’s per-nozzle live Z offset (firmware has no G-code/HTTP for it, and babystepping M290 is not compiled in). Apply is disabled while printing.</div></details>
+</section>
+<section class="card" id="mesh"><h2>Bed mesh heatmap</h2>
+ <div class="mut">Reads the printer's stored leveling mesh with <b>M420 V</b> (read-only) and draws it. <b>G1029 A</b> auto-probing exists in the firmware but only runs with the <b>single-extruder</b> head; on the dual head, level from the touchscreen and read the mesh here. Source: Snapmaker2-Controller <code>G1029.cpp</code>, <code>M420.cpp</code>.</div>
+ <div class="row"><button class="p" id="meshbtn1">Read existing mesh (M420 V)</button><button class="d" id="meshprobe">Auto-level probe (G1029 A)</button></div>
+ <div class="mut" id="meshnote"></div>
+ <div class="row"><label class="mut">Mesh span X mm (assumed)<input id="msx" type="number" value="250" min="50" max="400"></label><label class="mut">Mesh span Y mm (assumed)<input id="msy" type="number" value="270" min="50" max="400"></label></div>
+ <canvas id="meshcv" width="460" height="300" style="display:none;width:100%;max-width:460px;border-radius:10px;border:1px solid var(--line)"></canvas>
+ <div class="mut" id="meshout" style="margin-top:8px">No mesh loaded.</div>
+ <details><summary class="mut">Paste mesh text (offline test)</summary>
+  <textarea id="meshpaste" rows="6" placeholder="Paste M420 V output or a plain grid of numbers"></textarea>
+  <div class="row"><button id="meshbtn2">Analyze pasted text</button><button id="meshbtn3">Load sample</button></div></details>
+</section>
+<section class="card" id="vern"><h2>Dual-head XY nozzle offset</h2>
+ <div class="mut">T0 prints reference lines, T1 prints the same lines shifted in small steps. Find the pair where the lower (T0) and upper/left (T1) halves form one straight line, enter its index, and the page computes the corrected <b>M218 T1 X Y</b> (T1 offset relative to T0). Firmware only accepts X 24.8–27.2 and Y −1.2–1.2. Sign convention is derived from Marlin, not yet confirmed on your printer: after applying, reprint — the best index should move to the centre.</div>
+ <div class="row"><button id="vread">Read current T1 offset (M218)</button><div class="stat"><div class="l">Current</div><div class="v" id="vcur" style="font-size:15px">—</div></div></div>
+ <div class="row"><label class="mut">T0 °C<input id="vt0" type="number" value="205" min="150" max="275"></label><label class="mut">T1 °C<input id="vt1" type="number" value="205" min="150" max="275"></label><label class="mut">Bed °C<input id="vbed" type="number" value="60" min="0" max="100"></label></div>
+ <div class="row"><label class="mut">Step<select id="vstep"><option value="0.1">0.1 mm (11 lines, ±0.5)</option><option value="0.05">0.05 mm (21 lines, ±0.5)</option></select></label><label class="mut">Layer mm<input id="vlayer" type="number" value="0.2" step="0.05" min="0.1" max="0.4"></label><label class="mut">Speed mm/s<input id="vspeed" type="number" value="20" min="5" max="60"></label></div>
+ <div class="row"><label class="mut">Centre X<input id="vcx" type="number" value="160" min="60" max="260"></label><label class="mut">Centre Y<input id="vcy" type="number" value="175" min="100" max="300"></label></div>
+ <div class="row"><button class="p" id="vgen">1) Generate G-code</button><button id="vdl">Download .gcode</button><button class="d" id="vup">Upload to printer (no start)</button></div>
+ <div class="mut" id="vmsg"></div><div id="vprev"></div>
+ <details><summary class="mut">Show / review G-code</summary><textarea id="vgc" rows="12" readonly spellcheck="false" style="font:12px ui-monospace,monospace"></textarea></details>
+ <div class="row"><label class="mut">2) Best X index<input id="vbx" type="number" min="0" max="20" step="1" placeholder="0–10"></label><label class="mut">Best Y index<input id="vby" type="number" min="0" max="20" step="1" placeholder="0–10"></label></div>
+ <div class="mut" id="vres">Enter the best-aligned index for X and/or Y.</div>
+ <div class="row"><button class="d" id="vapply">3) Apply M218 T1</button><button class="d" id="vsave">4) Save M500</button></div>
+</section>
+<section class="card" id="lf"><h2>Lights &amp; Fans</h2>
+ <div id="lffans"></div>
+ <div class="mut" style="margin-top:6px">Speed readback: not reported by the printer (status API has no fan fields; M106 has no query) — values shown are what this dashboard last sent. Hotend/heatsink fan is firmware-automatic (no G-code). The dual-extruder head has no LED light.</div>
+ <h2 style="margin-top:16px">Enclosure</h2>
+ <div id="lfenc"><div class="mut">No enclosure detected</div>
+  <div style="opacity:.4;pointer-events:none" id="lfencctl" aria-disabled="true">
+   <label class="mut">Light <span id="elv">0</span>%</label><input type="range" min="0" max="100" value="0" id="el_r" oninput="$('elv').textContent=this.value" onchange="encSet('light',this.value)">
+   <label class="mut">Fan <span id="efv">0</span>%</label><input type="range" min="0" max="100" value="0" id="ef_r" oninput="$('efv').textContent=this.value" onchange="encSet('fan',this.value)">
+  </div></div>
+ <div class="mut">Air purifier: not detected</div>
+</section>
+<section class="card"><h2>G-code console</h2>
+ <textarea id="gc" rows="3" placeholder="M105"></textarea>
+ <div class="row"><button class="p" onclick="g(document.getElementById('gc').value)">Send</button><button onclick="g('M105')">M105</button><button onclick="g('M114')">M114</button></div>
+ <div id="log"></div>
+</section>
+<section class="card cam"><h2>Camera</h2><div id="cam" class="mut">Checking…</div></section>
+</main>
+<dialog id="dlg"><p id="dlgt"></p><div class="row"><button onclick="dlg.close()">Cancel</button><button class="d" id="dlgok">Confirm</button></div></dialog>
+<script src="/static/esteps.js"></script><script src="/static/zoffset.js"></script><script src="/static/lights.js"></script><script src="/static/meshtool.js"></script><script src="/static/offsettool.js"></script><script>
+const $=id=>document.getElementById(id);let step=10;const dlg=$('dlg');
+[0.1,1,10,50].forEach(s=>{const b=document.createElement('button');b.textContent=s+' mm';b.onclick=()=>{step=s;[...$('steps').children].forEach(c=>c.classList.toggle('sel',c===b))};if(s==10)b.classList.add('sel');$('steps').append(b)});
+function confirmDo(t,fn){$('dlgt').textContent=t;$('dlgok').onclick=()=>{dlg.close();fn()};dlg.showModal()}
+function log(m){const l=$('log');l.textContent=new Date().toLocaleTimeString()+'  '+m+'\n'+l.textContent}
+async function post(u,b){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json();log(u.split('/').pop()+': '+(j.ok?'ok ':'FAIL ')+(j.text||j.error||'').slice(0,300));return j}catch(e){log('error '+e)}}
+const act=a=>post('/api/'+a);const g=c=>c.trim()&&post('/api/gcode',{code:c.trim()});
+const jog=(ax,d)=>g(`G91\nG0 ${ax}${(d*step).toFixed(2)} F${ax=='Z'?600:3000}\nG90`);
+function setT(k){if(k=='n')g('M104 S'+(+$('tn').value||0));else if(k=='b')g('M140 S'+(+$('tb').value||0));else if(k=='pla')g('M104 S210\nM140 S60');else g('M104 S240\nM140 S75')}
+async function upload(start){const f=$('f').files[0];if(!f)return log('pick a file first');const fd=new FormData();fd.append('file',f);fd.append('start',start?'1':'0');log('uploading '+f.name+'…');try{const j=await (await fetch('/api/upload',{method:'POST',body:fd})).json();log('upload: '+(j.ok?'ok':'FAIL '+(j.error||'')))}catch(e){log('upload error '+e)}}
+const t=s=>{if(s==null||isNaN(s))return'—';s=Math.round(s>1e5?s/1000:s);return`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,'0')}m`};
+const f1=v=>v==null?'—':(+v).toFixed(1);
+let tool=0,temps={},eCur=null,ePrev=null,eNew=null;
+function pickT(n){tool=n;$('t0').classList.toggle('sel',n==0);$('t1').classList.toggle('sel',n==1);showTemp()}
+function showTemp(){const c=temps[tool];$('xtemp').innerHTML=`T${tool} nozzle: <b>${c==null?'—':f1(c)}°C</b>`+(c!=null&&c<ES.MIN_TEMP?` <span style="color:var(--bad)">— too cold to extrude (min ${ES.MIN_TEMP}°C)</span>`:'')}
+function hot(){const c=temps[tool];if(c==null){log('nozzle temp unknown — refusing');return false}if(c<ES.MIN_TEMP){$('xwarn').innerHTML=`<span style="color:var(--bad)">T${tool} is ${f1(c)}°C (< ${ES.MIN_TEMP}°C). Press “Heat to 200” and wait.</span>`;return false}$('xwarn').textContent='';return true}
+function heat200(){confirmDo(`Heat T${tool} to 200°C?`,()=>g(`M104 T${tool} S200`))}
+function extrude(ret){let code;try{code=ES.extrudeGcode(tool,$('xlen').value,$('xfeed').value,ret)}catch(e){return log(e.message)}
+ if(!hot())return;const L=+$('xlen').value,go=()=>g(code);L>100?confirmDo(`${ret?'Retract':'Extrude'} ${L} mm on T${tool}? That is a lot.`,go):go()}
+async function readE(){const j=await post('/api/gcode',{code:'M92'});const r=ES.parseEsteps(j&&j.text);if(!r)return log('could not parse E-steps');eCur=r.current;if(ePrev==null)ePrev=r.current;
+ $('ecur').textContent=r.current;$('eman').value=r.current;$('eback').textContent=`single-head backup ${r.single??'—'} · dual backup ${r.dual??'—'} · undo value ${ePrev}`;eCalc()}
+function ePush(){if(!hot())return;confirmDo(`Extrude 100 mm on T${tool} at F100 (~60 s)?`,()=>g(ES.extrudeGcode(tool,100,100)))}
+function eCalc(){const v=$('erem').value;eNew=null;if(v===''||eCur==null){$('enew').textContent=eCur==null?'read E-steps first':'—';return}
+ try{const c=ES.calcEsteps(eCur,v);eNew=c.newSteps;$('enew').innerHTML=`${c.actual} mm → <b>${c.newSteps}</b> <span class=mut>(${c.pctChange>0?'+':''}${c.pctChange}%)</span>`}catch(e){$('enew').textContent=e.message}}
+function eApplyValue(raw){let code;try{code=ES.eStepsGcode(tool,raw)}catch(e){return log('no valid new value (100–2000)')}
+ confirmDo(`Send ${code}? (was ${eCur??'unknown'}; applies to both nozzles; not saved until M500)`,async()=>{await g(code);readE()})}
+function eApply(){eApplyValue(eNew)}
+function eApplyManual(){eApplyValue($('eman').value)}
+function eSave(){confirmDo('Save current settings to EEPROM (M500)? This persists across reboots.',()=>g('M500'))}
+function eUndo(){if(ePrev==null)return log('nothing to undo — read E-steps first');let code;try{code=ES.eStepsGcode(tool,ePrev)}catch(e){return log(e.message)}
+ confirmDo(`Restore E-steps to ${ePrev} (${code})? Press Save afterwards if you already saved.`,async()=>{await g(code);readE()})}
+let zCur=null,zStart=null,zT='all',zStep=0.02,zPend=0,pstate='';
+ZO.STEPS.forEach(v=>{const b=document.createElement('button');b.textContent=v+' mm';b.onclick=()=>{zStep=v;[...$('zsteps').children].forEach(c=>c.classList.toggle('sel',c===b))};if(v==zStep)b.classList.add('sel');$('zsteps').append(b)});
+function zTarget(t){zT=t;zPend=0;$('zt_all').classList.toggle('sel',t=='all');$('zt_t1').classList.toggle('sel',t=='t1');zShow()}
+function zNudge(d){const n=Math.round((zPend+d*zStep)*1000)/1000;if(Math.abs(n)>ZO.MAX_STEP)return log('max ±1.0 mm per apply');zPend=n;zShow()}
+function zShow(){if(zCur){$('z0').textContent=zCur.homeZ.toFixed(3);$('z1').textContent=zCur.t1Z.toFixed(3);const r=ZO.relRaise(zStart,zCur);$('zrel').textContent=`vs session start: T0 ${r.t0>=0?'+':''}${r.t0} mm, T1 ${r.t1>=0?'+':''}${r.t1} mm (+ = higher). Start: M206 Z${zStart.homeZ} / M218 T1 Z${zStart.t1Z}`}
+ $('zpend').textContent=(zPend==0?'0.00 mm':`${zPend>0?'raise':'lower'} ${Math.abs(zPend).toFixed(2)} mm (${zT=='all'?'both nozzles':'T1 only'})`)}
+async function zRead(){const j=await post('/api/gcode',{code:'M503'});const o=ZO.parseOffsets(j&&j.text);if(!o||o.homeZ==null||o.t1Z==null)return log('could not parse M206/M218 from M503');zCur=o;if(!zStart)zStart={...o};zShow()}
+const busy=()=>['RUNNING','PAUSED'].includes(pstate);
+function zApply(){if(busy())return log('printing — use the touchscreen live Z offset');if(!zCur)return log('read offsets first');let v,code;try{v=ZO.applyRaise(zCur,zT,zPend);code=ZO.gcodeFor(v)}catch(e){return log(e.message)}
+ confirmDo(`${zPend>0?'Raise':'Lower'} ${zT=='all'?'both nozzles':'T1'} by ${Math.abs(zPend)} mm?  Sends: ${code}  (not saved until M500)`,async()=>{await g(code);zPend=0;zRead()})}
+function zUndo(){if(busy())return log('printing — refusing');if(!zStart)return log('nothing to undo');let code;try{code=ZO.gcodeFor(zStart)}catch(e){return log(e.message)}
+ confirmDo(`Restore session-start offsets? Sends: ${code}. Press Save afterwards if you already saved.`,async()=>{await g(code);zPend=0;zRead()})}
+let fanN=-1,fanSet={},hasEnc=false;
+function lfRender(n){if(n===fanN)return;fanN=n;const names=n==2?['Left nozzle (T0) part fan','Right nozzle (T1) part fan']:['Part cooling fan'];
+ $('lffans').innerHTML=n==-2?'<div class=mut>Toolhead unknown — connect to the printer to show fan controls</div>':n==0?'<div class=mut>No 3D-printing head — fans unavailable</div>':names.map((nm,i)=>`<div style="margin:8px 0"><div class="row" style="align-items:center"><span style="flex:3">${nm}: <b id="fv${i}">${fanSet[i]??'?'}%</b></span><button id="fb${i}" onclick="fanToggle(${i})">On</button></div>
+ <input type="range" min="0" max="100" step="5" value="${fanSet[i]??0}" id="fr${i}" oninput="$('fv${i}').textContent=this.value+'%'" onchange="fanSetPct(${i},this.value)"></div>`).join('')}
+async function fanSetPct(i,p){p=LF.clampPct(p);const j=await g(LF.fanGcode(i,p));if(j&&j.ok){fanSet[i]=p;$('fv'+i).textContent=p+'%';$('fr'+i).value=p;$('fb'+i).textContent=p?'Off':'On'}}
+const fanToggle=i=>fanSetPct(i,fanSet[i]?0:100);
+function encSet(k,p){if(!hasEnc)return log('no enclosure');g(k=='light'?LF.enclosureLightGcode(p):LF.enclosureFanGcode(p))}
+function lfUpdate(j){window.lastJ=j;const st=j.status||{};const ht=st.headType??(j.toolHead=='Dual extruder'?5:j.headKind=='3D Printer'?1:j.headKind&&j.headKind!='Unknown'?0:null);lfRender(ht==null?-2:LF.fanCount(ht));
+ hasEnc=!!(j.hasEnclosure||(st.moduleList&&st.moduleList.enclosure));$('lfenc').firstElementChild.style.display=hasEnc?'none':'';
+ const c=$('lfencctl');c.style.opacity=hasEnc?1:.4;c.style.pointerEvents=hasEnc?'auto':'none'}
+let paused=false;
+async function toggleConn(){if(paused){await post('/api/connect',{});log('Connecting with saved token…');return refresh()}
+ const go=async()=>{const r=await post('/api/disconnect',{});log('Disconnected (printer replied '+(r&&r.printer)+')');refresh()};
+ if(busy())confirmDo('A print is '+pstate+'. Disconnect anyway? The print keeps running on the printer; you just lose monitoring/control here until you reconnect.',go);else go()}
+async function refresh(){let j;try{j=await (await fetch('/api/status')).json()}catch(e){j={online:false,error:'dashboard unreachable'}}
+ const b=$('banner'),st=j.status||{};let label=(st.status||'').toUpperCase()||'—',col='#21262d';
+ paused=!!j.paused;$('connbtn').textContent=paused?'Connect':'Disconnect';
+ if(j.paused){label='DISCONNECTED';col='#30363d';b.style.display='block';b.style.background='#21262d';b.textContent='Disconnected — dashboard has stopped talking to the printer (persists across restarts). Press Connect to resume with the saved token.'}
+ else if(!j.online){label='OFFLINE';col='var(--bad)';b.style.display='block';b.style.background='#3d1214';b.textContent='Printer unreachable ('+(j.error||'no response')+'). Is it powered on and on Wi-Fi? Retrying every 2 s.'}
+ else if(!j.authorized){label='AUTH?';col='var(--warn)';b.style.display='block';b.style.background='#3b2e0a';b.textContent='Waiting for authorization — tap “Yes/Accept” on the Snapmaker touchscreen to allow this dashboard.'}
+ else{b.style.display='none';col={IDLE:'var(--ok)',RUNNING:'var(--acc)',PAUSED:'var(--warn)'}[label]||'#21262d'}
+ pstate=label;$('state').textContent=label;$('state').style.background=col;
+ $('head').textContent=[j.series,j.headKind+(j.toolHead?' · '+j.toolHead:'')].filter(Boolean).join(' — ');
+ const n=st.nozzleTemperature??st.nozzleTemperature1,nt=st.nozzleTargetTemperature??st.nozzleTargetTemperature1;
+ $('noz').innerHTML=f1(n)+'° <span class=mut>/ '+f1(nt)+'°</span>'+(st.nozzleTemperature2!=null?'<div class=mut style="font-size:12px">T2 '+f1(st.nozzleTemperature2)+'° / '+f1(st.nozzleTargetTemperature2)+'°</div>':'');
+ $('bed').innerHTML=f1(st.heatedBedTemperature)+'° <span class=mut>/ '+f1(st.heatedBedTargetTemperature)+'°</span>';
+ const p=st.progress!=null?(st.progress<=1?st.progress*100:st.progress):0;$('pct').textContent=p.toFixed(1)+'%';$('bar').style.width=p+'%';
+ $('el').textContent=t(st.elapsedTime);$('rem').textContent=t(st.remainingTime);
+ $('pos').textContent=st.x!=null?`${f1(st.x)} / ${f1(st.y)} / ${f1(st.z)}`:'—';
+ $('fil').innerHTML=st.isFilamentOut==null?'—':st.isFilamentOut?'<span style="color:var(--bad)">OUT</span>':'<span style="color:var(--ok)">OK</span>';
+ temps={0:st.nozzleTemperature1??st.nozzleTemperature,1:st.nozzleTemperature2};showTemp();$('file').textContent=st.fileName?'File: '+st.fileName:'';lfUpdate(j)}
+async function cam(){try{const j=await (await fetch('/api/camera')).json();
+ $('cam').innerHTML=j.url?`<img src="${j.url}" alt="camera"><div class=mut>${j.devices.map(d=>d.dev+' '+d.name).join(', ')}</div>`:
+ 'No USB webcam detected on the Pi. Plug a UVC webcam into the host — the <code>snapmaker-cam</code> service (ustreamer) starts automatically and the stream appears here.'}catch(e){}}
+refresh();setInterval(refresh,2000);cam();setInterval(cam,30000);
+</script><script src="/static/calibtools.js"></script><script src="/static/stl.js"></script></body></html>

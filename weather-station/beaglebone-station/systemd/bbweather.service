@@ -1,0 +1,22 @@
+# Installed as bbweather.service. deploy.ps1 restarts this unit only if it is enabled.
+# Do not enable until live temperature/humidity/pressure and vane readings are plausible.
+
+[Unit]
+Description=BeagleBone Green weather station (WeatherStation_Efficient CSV)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=debian
+Group=debian
+WorkingDirectory=/home/debian/bbweather/current
+ExecStartPre=/usr/local/sbin/bbweather-gpio-prep.sh
+ExecStart=/usr/bin/python3 /home/debian/bbweather/current/weather_station.py --pin-rain P9_15 --pin-wspeed P9_23 --ain-wdir 2 --pulse-debug --extended --tcp-host RANCH_BRIDGE_IP --tcp-port 4211
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

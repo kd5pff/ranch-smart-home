@@ -1,0 +1,15 @@
+[Unit]
+Description=Snapmaker webcam stream (ustreamer, localhost:8741)
+After=network-online.target
+
+[Service]
+User=ranch
+Group=ranch
+SupplementaryGroups=video
+WorkingDirectory=/opt/ranch-smart-home/snapmaker-a350-control
+ExecStart=/opt/ranch-smart-home/snapmaker-a350-control/snapmaker-cam.sh
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

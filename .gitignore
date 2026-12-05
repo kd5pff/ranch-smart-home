@@ -1,0 +1,56 @@
+# Secrets and local config: never commit real values. Commit only *.example files.
+.env
+*.env
+!*.env.example
+!*.example.env
+config.env
+secrets.h
+wifi_secret.h
+ota_secret.h
+ap_secret.h
+ap-password.txt
+AioSecrets.mc
+properties-private.xml
+*.pem
+*.der
+*.keystore
+*.jks
+local.properties
+.ks-pass
+private/
+
+# Build outputs, firmware images and logs
+build/
+out/
+dist/
+.gradle/
+.idea/
+.kotlin/
+.pio/
+node_modules/
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+*.prg
+*.apk
+*.idsig
+*.log
+*.csv
+*.db
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# Local Mosquitto config and data (copy mosquitto.conf.example)
+ranch-bridge/docker/mosquitto/config/mosquitto.conf
+ranch-bridge/docker/mosquitto/config/password.txt
+ranch-bridge/docker/mosquitto/data/
+ranch-bridge/docker/mosquitto/log/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

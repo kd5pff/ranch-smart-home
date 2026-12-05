@@ -1,0 +1,26 @@
+# Paths assume this repo is checked out at /opt/ranch-smart-home. See ranch-bridge/README.md.
+# Replace FTDI_SERIAL with the adapter's id before enabling this unit.
+# wifi-port.conf switches --port to the Wi-Fi shim PTY.
+
+[Unit]
+Description=Ranch XBee weather receiver (XBee serial -> files + MQTT ranch/weather/xbee/#)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ranch
+Group=dialout
+WorkingDirectory=/opt/ranch-smart-home/ranch-bridge/xbee-link
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ranch-smart-home/ranch-bridge/xbee-link/xbee_weather_rx.py \
+  --port /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_FTDI_SERIAL-if00-port0 \
+  --baud 9600 \
+  --data-dir /opt/ranch-smart-home/var/xbee/data \
+  --mqtt-host 127.0.0.1 --topic-prefix ranch/weather/xbee \
+  --legacy-pty /opt/ranch-smart-home/var/xbee/legacy-weather-tty
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

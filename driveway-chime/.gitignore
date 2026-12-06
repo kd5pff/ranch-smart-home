@@ -1,0 +1,17 @@
+# Real credentials — never commit
+driveway-chime/secrets.h
+secrets.h
+
+# Local tool caches and generated voice models
+.venv/
+venv/
+tools/voices/
+__pycache__/
+
+# Build / firmware images and generated audio (rebuild with tools/build_sounds.py)
+*.bin
+*.elf
+*.map
+*.hex
+*.mp3
+*.wav

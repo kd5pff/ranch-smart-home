@@ -1,8 +1,8 @@
 # ranch-smart-home
 
 A home-built smart-ranch system: a DIY weather station and temperature nodes, an always-on Raspberry Pi 5 "bridge"
-that collects everything and serves a dashboard, a gate controller, a Garmin watch face, a kitchen-tablet launcher,
-a Snapmaker A350 control page, and the plans and firmware for a small tracked patrol robot. It is written and maintained by one person, with
+that collects everything and serves a dashboard, a gate controller, an indoor driveway chime, a Garmin watch face,
+a kitchen-tablet launcher, a Snapmaker A350 control page, and the plans and firmware for a small tracked patrol robot. It is written and maintained by one person, with
 [Grok Bot](#built-with-grok-bot) agents helping to write, review, test and (with approval) deploy it.
 
 Everything here has been **sanitized for publication**: no tokens, keys, Wi-Fi names or passwords, private IP
@@ -70,6 +70,9 @@ flowchart LR
   ROBOT["Tracked robot<br>(FireBeetle ESP32-S3)"] -.->|"planned: patrol reports"| AGENTS
 ```
 
+The indoor driveway chime (`driveway-chime/`) is an ESP8266 D1 mini and DY-SV17F that plays MP3s from its own
+web page; weather-alert audio stays off unless the firmware is built with `ALERTS_ENABLE` set to 1.
+
 ## Projects
 
 | Folder | What it is | Status |
@@ -77,6 +80,7 @@ flowchart LR
 | [`weather-station/`](weather-station/) | SparkFun weather shield + XBee link firmware, BeagleBone station, ESP8266 temperature nodes (BME280 / DS18B20 / OLED), camp weather | Running |
 | [`ranch-bridge/`](ranch-bridge/) | Raspberry Pi 5 services: ingest, MQTT, web dashboard, touchscreen HMI, Adafruit IO publishers, IFTTT alerts, Meshtastic bridge/popup, read-only smoker bridge, systemd units | Running |
 | [`gate-controller/`](gate-controller/) | Yunshan relay firmware that pulses the gate operator's OPEN input, plus a Wi-Fi signal survey tool and a draft arrival-open flow | Running; arrival flow **Draft** |
+| [`driveway-chime/`](driveway-chime/) | ESP8266 D1 mini + DY-SV17F MP3 playback for a driveway chime and numbered NWS alert sounds (trigger-input side not included) | Built |
 | [`garmin-ranch-face/`](garmin-ranch-face/) | Connect IQ watch face for the Garmin fenix 5 / 5 Plus showing ranch weather, mesh and gate state | Running |
 | [`kitchen-tablet/`](kitchen-tablet/) | Android home-screen launcher with live weather / gate / RV tiles, and a kid-friendly shared shopping-list web app | Running |
 | [`snapmaker-a350-control/`](snapmaker-a350-control/) | Standalone web dashboard for a Snapmaker 2.0 A350 dual-extruder head: Luban API proxy, calibration tools, local STL staging | Running |
@@ -119,6 +123,12 @@ dashboards never call the trigger endpoint. `arrival-open-draft/` is a drafted, 
 the gate on phone-geofence arrival through IFTTT and Adafruit IO, with secret + freshness + cooldown checks.
 From the truck, Alex can ask Grok by voice to open the gate. The request is relayed to his Grok Bot agents, which pulse the gate controller's LAN-only, rate-limited trigger. The gate firmware has no in-vehicle client of its own.
 
+### driveway-chime
+Indoor MP3 playback on a Wemos / LOLIN D1 mini and a DY-SV17F module: a Track List web page, a TX-only UART
+driver, and an optional weather-alert audio path in `alerts.h` that is compiled out unless `ALERTS_ENABLE` is 1.
+The driveway sensor / trigger-input side is not included. Wiring and the track map are in
+[`driveway-chime/`](driveway-chime/). The weather alert audio path was reported not working on Dec 5, 2026.
+
 ### garmin-ranch-face
 A Monkey C watch face (240x240 round MIP) with time, date, moon phase, battery, heart rate, elevation, watch
 barometer, sunrise/sunset, steps, and a ranch block (temperature, wind, gust, rain, data age) read from Adafruit IO
@@ -154,6 +164,7 @@ for what is built versus planned.
 | Weather | SparkFun Weather Shield + weather meters (wind/rain), Arduino Uno-class board, XBee S2 (ZigBee) pair + FTDI XBee Explorer, BeagleBone Green + weather cape |
 | Nodes | Wemos / LOLIN D1 mini (ESP8266), BME280, DS18B20, SSD1306 128x64 OLED |
 | Gate | Yunshan "WIFI-RELAY" 7-30 V ESP-12F board (HW-622), LiftMaster LA500UL gate operator, PC817 optocoupler input |
+| Chime | Wemos / LOLIN D1 mini (ESP8266), DY-SV17F MP3 module (UART, built-in amp), 4–8 Ω speaker |
 | Radio | Meshtastic-compatible LoRa radio on USB serial |
 | Cooking | Pit Boss Wi-Fi pellet grill (read-only monitoring) |
 | Printer | Snapmaker A350 dual-head 3D printer |

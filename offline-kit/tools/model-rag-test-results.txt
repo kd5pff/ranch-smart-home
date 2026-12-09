@@ -1,0 +1,16 @@
+﻿RETRIEVE ranch-files_en_all 'NOAA weather radio Stillwater' -> /content/ranch-files_en_all/files/radio/NWS_Norman_Weather_Radio_Transmitters_OK.html 0.0s passage_has=['162.5', 'WNG654']
+RETRIEVE wikipedia_en_all_nopic_2026-06 'Water purification' -> /content/wikipedia_en_all_nopic_2026-06/Water_purification 0.1s passage_has=['boil', 'chlor', 'filt']
+RETRIEVE ranch-files_en_all 'whip tongue grafting pecans' -> /content/ranch-files_en_all/about/grafting/OSU_HLA-6205_Whip_and_Tongue_Grafting_Pecans.pdf.html 0.0s passage_has=['april', 'dormant']
+RETRIEVE wikipedia_en_medicine_maxi_2026-10 'Hypothermia' -> /content/wikipedia_en_medicine_maxi_2026-10/Hypothermia 0.1s passage_has=['35']
+qwen3:4b | 18.3s | evalTok/s 30.6 | keys ['162.5', 'WNG654'] | cite False | Let me analyze the question and the passage to find the answer.  The question asks: "What NOAA Weather Radio frequency and station callsign serve Stillwater/Payne County?"  First, I need to look for information about Sti
+qwen3:4b | 7.7s | evalTok/s 27.7 | keys ['chlor', 'filt'] | cite False | Hmm, the user wants me to answer a question about water purification methods based solely on a Wikipedia passage. They've provided the source path and passage text, and they want me to cite the source path or say 'not fo
+qwen3:4b | 7.6s | evalTok/s 28.7 | keys ['april'] | cite True | Let me analyze the passage to find when whip and tongue grafting is done according to the OSU pecan grafting sheet.  I'll look for information about the time of year for grafting:  From the passage: "The best time to gra
+qwen3:4b | 7.5s | evalTok/s 29.0 | keys ['35'] | cite True | Hmm, the user wants me to answer a specific question about hypothermia based solely on a provided passage. They've given me a Wikipedia-style passage about hypothermia and want me to cite the source path if I find the an
+llama3.1:8b | 14.0s | evalTok/s 17.6 | keys ['162.5', 'WNG654'] | cite False | WNG654: 162.500 MHz
+llama3.1:8b | 2.6s | evalTok/s 16.3 | keys ['filt'] | cite False | According to the passage, three methods of water purification are:  1. Filtration 2. Sedimentation 3. Distillation
+llama3.1:8b | 2.9s | evalTok/s 13.5 | keys ['april'] | cite False | According to the passage, the best time to graft is from February to early April before growth starts.
+llama3.1:8b | 2.3s | evalTok/s 16.4 | keys ['35'] | cite False | 35.0 ░C (95.0 ░F) [ 2 ]
+gemma3:4b | 12.1s | evalTok/s 29.6 | keys ['162.5', 'WNG654'] | cite False | WNG654: Stillwater, OK - 162.500 MHz
+gemma3:4b | 2.1s | evalTok/s 29.1 | keys ['filt'] | cite True | 1. Filtration  2. Sedimentation  3. Distillation   Source Path: /content/wikipedia_en_all_nopic_2026-06/Water_purification
+gemma3:4b | 2.9s | evalTok/s 28.4 | keys ['april'] | cite True | From February to early April before growth starts.   SOURCE: /content/ranch-files_en_all/about/grafting/OSU_HLA-6205_Whip_and_Tongue_Grafting_Pecans.pdf.html
+gemma3:4b | 2.0s | evalTok/s 23.1 | keys ['35'] | cite False | A body core temperature below 35.0 ░C (95.0 ░F) [2]

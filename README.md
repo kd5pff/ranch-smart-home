@@ -2,7 +2,7 @@
 
 A home-built smart-ranch system: a DIY weather station and temperature nodes, an always-on Raspberry Pi 5 "bridge"
 that collects everything and serves a dashboard, a gate controller, an indoor driveway chime, a Garmin watch face,
-a kitchen-tablet launcher, a Snapmaker A350 control page, and the plans and firmware for a small tracked patrol robot. It is written and maintained by one person, with
+a kitchen-tablet launcher, a Snapmaker A350 control page, the plans and firmware for a small tracked patrol robot, and an [offline reference kit](offline-kit/) (scripts and a download manifest only). It is written and maintained by one person, with
 [Grok Bot](#built-with-grok-bot) agents helping to write, review, test and (with approval) deploy it.
 
 Everything here has been **sanitized for publication**: no tokens, keys, Wi-Fi names or passwords, private IP
@@ -85,6 +85,7 @@ web page; weather-alert audio stays off unless the firmware is built with `ALERT
 | [`kitchen-tablet/`](kitchen-tablet/) | Android home-screen launcher with live weather / gate / RV tiles, and a kid-friendly shared shopping-list web app | Running |
 | [`snapmaker-a350-control/`](snapmaker-a350-control/) | Standalone web dashboard for a Snapmaker 2.0 A350 dual-extruder head: Luban API proxy, calibration tools, local STL staging | Running |
 | [`tracked-robot/`](tracked-robot/) | FireBeetle ESP32-S3 firmware and servo tuner, an ESP32-S3 camera firmware draft, and the [roadmap](tracked-robot/ROADMAP.md) for a semi-autonomous patrol robot | Partly built; patrol is **Planned** |
+| [`offline-kit/`](offline-kit/) | Offline reference library for a Windows PC: rebuild scripts and a manifest for Kiwix ZIMs, documents, and Ollama models. Weights and library files are not in the repo | Scripts |
 
 ### weather-station
 Weather data comes from three independent paths so one failure never blanks the dashboard:
@@ -148,6 +149,9 @@ copy `config.env.example`, set `SNAP_HOST` to the printer's Luban HTTP address, 
 (the browser never sees the session token), adds connection reuse, jog, temperatures, per-nozzle extrude, e-steps, Z and XY nozzle offset,
 bed-mesh display, and local STL staging that is never sent to the printer. It runs on the Pi and talks to the printer on the LAN (port 8740).
 Tests, from that directory: `python3 -m unittest discover -s tests -p 'test_*.py' -v` (9 tests) and `for test in tests/test_*.js; do node "$test"; done` (6 files).
+
+### offline-kit
+[`offline-kit/`](offline-kit/) rebuilds a Windows offline library (Kiwix, local Ollama models, and a document list) from `manifest.json`. The repository holds the scripts and the manifest. Model weights, ZIMs, PDFs, and map or well data stay out. The repository MIT license covers those scripts only.
 
 ### tracked-robot
 A tracked robot built around a DFRobot FireBeetle 2 ESP32-S3 and a PCA9685 servo driver. Today: safety-first

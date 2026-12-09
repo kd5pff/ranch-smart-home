@@ -1,0 +1,22 @@
+RADIO QUICK REFERENCE - Payne County / Stillwater, OK  (compiled 2026-11-02; verify before relying on it)
+
+NOAA WEATHER RADIO (full NWS Norman transmitter list: NWS_Norman_Weather_Radio_Transmitters_OK.html)
+  LOCAL: WNG654 Stillwater 162.500 MHz (primary for Payne Co.)   Backups: WXK85 Oklahoma City 162.400, WXL48 Enid 162.475, WWF42 Ponca City 162.450
+  Weekly test: Wednesdays ~noon and 7 pm.  The 7 NWR channels are:
+  162.400  162.425  162.450  162.475  162.500  162.525  162.550 MHz
+  Payne County SAME code: 040119   (set this in a SAME weather radio)
+
+AMATEUR NATIONAL SIMPLEX CALLING FREQUENCIES (no repeater needed)
+  2 m FM   146.520 MHz      70 cm FM  446.000 MHz
+  6 m FM    52.525 MHz      10 m FM   29.600 MHz
+  HF: 40 m 7.200-7.250 LSB area for regional emergency nets; 80 m 3.800-4.000 LSB (check current OK net schedules)
+GMRS/FRS (license required for GMRS): FRS/GMRS ch 1-7 462.5625-462.7125, ch 8-14 467.5625-467.7125, ch 15-22 462.550-462.725
+  Common "travel/emergency" GMRS channel: 20 (462.675 MHz, PL 141.3 repeater convention)
+MURS (no license): 151.820, 151.880, 151.940, 154.570, 154.600 MHz
+CB: Ch 9 = 27.065 MHz emergency; Ch 19 = 27.185 MHz highway
+Meshtastic (US): 902-928 MHz LoRa, default preset LongFast (see Meshtastic_Docs_*)
+
+LOCAL REPEATERS: NOT INCLUDED - RepeaterBook's export requires an account (not created per instructions).
+  TODO: look up/print Stillwater-area repeaters (e.g. the OSU/Stillwater Amateur Radio club machines) from
+  repeaterbook.com or ARRL Repeater Directory and add them here.
+

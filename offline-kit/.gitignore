@@ -1,0 +1,21 @@
+# keep weights, library files and secrets out of git
+*.zim
+*.gguf
+*.pdf
+*.pbf
+*.geojson
+*.kml
+*.shp
+*.shx
+*.dbf
+*.gpkg
+*.csv
+*.part
+*.bak*
+*.log
+.webui_secret_key
+*venv*/
+data*/
+docs/wells/
+docs/maps/
+!docs/notes/**
